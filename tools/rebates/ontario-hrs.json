@@ -1,0 +1,23 @@
+{
+  "program": "Home Renovation Savings program",
+  "programUrl": "https://homerenovationsavings.ca",
+  "checked": "November 2026",
+  "deadline": "March 31, 2027",
+  "standaloneAttic": { "r12": 1250, "r25": 1000, "r35": 800, "cathedral": 750, "pctOfCost": 0.5 },
+  "bundleAttic": { "r12": 1500, "r25": 1200, "r35": 900, "cathedral": 780 },
+  "walls": { "low": 1200, "mid": 2100, "high": 3600 },
+  "basement": { "mid": 750, "high": 1500 },
+  "crawl": { "wallMid": 600, "wallHigh": 1200, "ceiling": 600 },
+  "header": 300,
+  "slab": 500,
+  "window": 100,
+  "air": 200,
+  "thirdBonus": 500,
+  "assessment": 600,
+  "caps": { "gas": 5000, "other": 10000 },
+  "verify": [
+    "basement.mid could not be confirmed from public sources",
+    "crawl.ceiling could not be confirmed from public sources",
+    "whether caps include the three-upgrade bonus and assessment rebate"
+  ]
+}

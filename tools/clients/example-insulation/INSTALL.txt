@@ -1,0 +1,14 @@
+Install code for Northshore Insulation (example)
+Standalone page (for ads, emails and buttons): https://tools.towntalk.ca/example-insulation/
+
+1) Recommended: paste this where the calculator should appear (WordPress Custom HTML block,
+   Squarespace Code block, Shopify Custom Liquid section, Wix Embed HTML):
+
+<div class="towntalk-tool" data-client="example-insulation"></div>
+<script src="https://tools.towntalk.ca/embed.js" async></script>
+
+2) Fallback when the site won't run scripts (fixed height; set 2400 on mobile if needed):
+
+<iframe src="https://tools.towntalk.ca/example-insulation/" title="Rebate calculator" style="display:block;width:100%;height:1600px;border:0"></iframe>
+
+On Wix, set the embed box to full width, about 1600 px tall on desktop and 2400 px on mobile.

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebate calculator | Northshore Insulation (example)</title>
+<meta name="description" content="Answer a few questions about your home and the upgrades you&#x27;re considering. You&#x27;ll get a rebate estimate in about two minutes, then a free quote from our team.">
+<meta name="robots" content="noindex">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Rebate finder, white-label version. Every brand choice is a variable below; build_tools.py
+   fills the :root values from each client's client.json. Nothing else needs editing per client. */
+:root {
+  --tt-brand: #0B5A3C;          /* buttons, selected answers, highlights */
+  --tt-brand-text: #FFFFFF; /* text on top of the brand colour */
+  --tt-bg: #F4F6F3;        /* page background around the cards */
+  --tt-surface: #FFFFFF;      /* card background */
+  --tt-text: #1C2420;            /* main text */
+  --tt-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --tt-heading-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --tt-heading-case: none;
+  --tt-radius: 8px;
+  --tt-muted: color-mix(in srgb, var(--tt-text) 68%, var(--tt-surface));
+  --tt-border: color-mix(in srgb, var(--tt-text) 14%, var(--tt-surface));
+  --tt-soft: color-mix(in srgb, var(--tt-brand) 7%, var(--tt-surface));
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--tt-bg); color: var(--tt-text); font-family: var(--tt-font); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2 { font-family: var(--tt-heading-font); text-transform: var(--tt-heading-case); line-height: 1.1; margin: 0; font-weight: 700; }
+p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--tt-brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.rb-page { max-width: 72rem; margin: 0 auto; }
+.rb { background: var(--tt-bg); color: var(--tt-text); }
+.rb [hidden] { display: none !important; }
+.rb-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--tt-border); }
+.rb-logo img { display: block; max-height: 56px; max-width: 220px; width: auto; height: auto; }
+.rb-logo-text { font-family: var(--tt-heading-font); font-weight: 700; font-size: 1.3rem; }
+.rb-phone { font-weight: 700; text-decoration: none; }
+.rb-phone:hover { text-decoration: underline; }
+.rb-intro { padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 0; display: grid; gap: 0.6rem; }
+.rb-intro h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); max-width: 22ch; }
+.rb-intro p { color: var(--tt-muted); max-width: 60ch; }
+.rb-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; padding: clamp(1rem, 3vw, 2rem); }
+@media (min-width: 900px) { .rb-grid { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; } .rb-panel { position: sticky; top: 1rem; } }
+.rb-grid > * { min-width: 0; }
+.rb-main { display: grid; gap: 1.25rem; }
+.rb-step { background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); padding: 1.25rem 1.25rem 0.5rem; }
+.rb-step h2 { margin: 0 0 0.25rem; font-size: 1.35rem; display: flex; gap: 0.6rem; align-items: baseline; }
+.rb-step h2 span { color: var(--tt-brand); }
+.rb-hint { color: var(--tt-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+.rb-q { margin-bottom: 1.1rem; display: grid; gap: 0.5rem; }
+.rb-label { font-weight: 700; font-size: 0.9rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opt span { display: inline-block; background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); color: var(--tt-text); font-size: 0.9rem; padding: 0.5rem 0.85rem; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.opt span:hover { border-color: var(--tt-brand); }
+.opt input:checked + span { background: var(--tt-brand); color: var(--tt-brand-text); border-color: var(--tt-brand); font-weight: 600; }
+.opt input:focus-visible + span { outline: 3px solid var(--tt-brand); outline-offset: 2px; }
+.rb-input { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--tt-border); border-bottom: 2px solid var(--tt-muted); border-radius: var(--tt-radius); background: var(--tt-surface); color: var(--tt-text); }
+.rb-input:focus { outline: none; border-bottom-color: var(--tt-brand); }
+.rb-small { max-width: 11rem; }
+.rb-upg { border-top: 1px solid var(--tt-border); padding: 0.9rem 0; }
+.rb-upg:first-of-type { border-top: 0; }
+.rb-upg-head { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; }
+.rb-upg-head input { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--tt-brand); flex: none; }
+.rb-upg-head strong { display: block; }
+.rb-upg-head em { font-style: normal; color: var(--tt-muted); font-size: 0.85rem; }
+.rb-upg-body { margin: 0.9rem 0 0 1.9rem; display: none; }
+.rb-upg.open .rb-upg-body { display: block; }
+.rb-panel { background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); overflow: hidden; }
+.rb-house { background: var(--tt-soft); padding: 1rem 1rem 0; }
+.rb-house svg { width: 100%; height: auto; display: block; }
+.rb-ground { fill: var(--tt-border); }
+.rb-gline { stroke: var(--tt-muted); stroke-width: 1; }
+.rb-batt-bg { fill: var(--tt-brand); opacity: 0.22; }
+.rb-batt-line { fill: none; stroke: var(--tt-brand); stroke-width: 1.4; }
+.rb-zone { fill: transparent; stroke: var(--tt-muted); stroke-width: 1.2; stroke-dasharray: 3 3; transition: fill 0.35s; }
+.rb-zone.on { fill: url(#rb-batt); stroke: var(--tt-brand); stroke-dasharray: none; }
+.rb-shell { fill: none; stroke: var(--tt-text); stroke-width: 2; }
+.rb-result { padding: 1.1rem 1.25rem 1.25rem; display: grid; gap: 0.5rem; }
+.rb-total-label { color: var(--tt-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.rb-total { font-family: var(--tt-heading-font); font-weight: 700; font-size: 3.25rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tt-brand); }
+.rb-path { color: var(--tt-muted); font-size: 0.9rem; }
+.rb-note { font-size: 0.85rem; padding: 0.6rem 0.75rem; border-left: 3px solid var(--tt-brand); background: var(--tt-soft); }
+.rb-note.rb-stop { border-left-color: #a12d1c; background: #f8e8e4; color: #3d1610; }
+.rb-lines { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+.rb-lines li { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px dashed var(--tt-border); }
+.rb-lines li span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rb-btn { display: block; width: 100%; padding: 0.95rem; border: 2px solid var(--tt-brand); border-radius: var(--tt-radius); background: var(--tt-brand); color: var(--tt-brand-text); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; margin-top: 0.5rem; }
+.rb-btn:hover:not(:disabled) { background: transparent; color: var(--tt-brand); }
+.rb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.rb-lead { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
+.rb-row { display: grid; gap: 0.3rem; }
+.rb-row label { font-size: 0.8rem; font-weight: 700; }
+.rb-consent { display: flex; gap: 0.5rem; font-size: 0.8rem; color: var(--tt-muted); align-items: flex-start; }
+.rb-consent input { accent-color: var(--tt-brand); margin-top: 0.2rem; flex: none; }
+.rb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rb-sent { text-align: center; padding: 0.5rem 0; font-size: 0.9rem; color: var(--tt-muted); }
+.rb-sent strong { display: block; font-size: 1.1rem; color: var(--tt-text); }
+.rb-fine { font-size: 0.75rem; color: var(--tt-muted); margin-top: 0.5rem; }
+.rf-lead { margin: 0 clamp(1rem, 3vw, 2rem) 1.5rem; background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); }
+.lead-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--tt-border); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--tt-muted); }
+.lead-head .tag { border: 1px solid var(--tt-brand); color: var(--tt-brand); padding: 0 0.5rem; }
+.rf-lead table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.rf-lead th, .rf-lead td { text-align: left; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--tt-border); vertical-align: top; }
+.rf-lead th { width: 12rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tt-muted); }
+@media (max-width: 520px) { .rf-lead th { width: 8rem; } }
+.rb-disclaimer { font-size: 0.78rem; color: var(--tt-muted); padding: 0 clamp(1rem, 3vw, 2rem) 1.5rem; max-width: 80ch; }
+
+</style>
+
+</head>
+<body>
+<main class="rb-page">
+<div class="rb" id="rebate-finder">
+    <div class="rb-top">
+      <div class="rb-logo"><img src="logo.svg" alt="Northshore Insulation (example)"></div>
+      <a class="rb-phone" href="tel:7055550123">705-555-0123</a>
+    </div>
+    <div class="rb-intro">
+      <h1>See what Ontario will pay you to insulate.</h1>
+      <p>Answer a few questions about your home and the upgrades you&#x27;re considering. You&#x27;ll get a rebate estimate in about two minutes, then a free quote from our team.</p>
+    </div>
+    <div class="rb-grid">
+      <form class="rb-main" onsubmit="return false">
+        <section class="rb-step">
+          <h2><span>1</span> Your home</h2>
+          <p class="rb-hint">The program has a few basic eligibility rules.</p>
+          <div class="rb-q"><span class="rb-label">Postal code</span><input type="text" id="rb-postal" class="rb-input rb-small" maxlength="7" placeholder="L0K 1A0" autocomplete="postal-code"></div>
+          <div class="rb-q"><span class="rb-label">Do you own the home?</span><div class="opts"><label class="opt"><input type="radio" name="rb-own" value="owner" checked><span>Yes, I live here</span></label><label class="opt"><input type="radio" name="rb-own" value="landlord"><span>Yes, it's a rental I own</span></label><label class="opt"><input type="radio" name="rb-own" value="renter"><span>No, I rent</span></label></div></div>
+          <div class="rb-q"><span class="rb-label">Type of home</span><div class="opts"><label class="opt"><input type="radio" name="rb-htype" value="detached" checked><span>Detached</span></label><label class="opt"><input type="radio" name="rb-htype" value="semi"><span>Semi-detached</span></label><label class="opt"><input type="radio" name="rb-htype" value="row"><span>Row or townhouse</span></label><label class="opt"><input type="radio" name="rb-htype" value="mobile"><span>Mobile home on foundation</span></label><label class="opt"><input type="radio" name="rb-htype" value="stacked"><span>Stacked townhouse or condo</span></label></div></div>
+          <div class="rb-q"><span class="rb-label">How is it mainly heated?</span><div class="opts"><label class="opt"><input type="radio" name="rb-heat" value="gas" checked><span>Natural gas (Enbridge)</span></label><label class="opt"><input type="radio" name="rb-heat" value="gas-other"><span>Natural gas (other utility)</span></label><label class="opt"><input type="radio" name="rb-heat" value="electric"><span>Electricity</span></label><label class="opt"><input type="radio" name="rb-heat" value="oil"><span>Oil</span></label><label class="opt"><input type="radio" name="rb-heat" value="propane"><span>Propane</span></label><label class="opt"><input type="radio" name="rb-heat" value="wood"><span>Wood</span></label></div></div>
+        </section>
+        <section class="rb-step">
+          <h2><span>2</span> Upgrades you're considering</h2>
+          <p class="rb-hint">Pick everything you might do. Two or more upgrades usually unlock a bigger rebate.</p>
+          <div class="rb-upg" data-upg="attic">
+            <label class="rb-upg-head"><input type="checkbox" value="attic"><span><strong>Attic insulation</strong><em>Top up the attic floor to R-50 or higher</em></span></label>
+            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Roof style</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticType" value="standard" checked><span>Standard attic</span></label><label class="opt"><input type="radio" name="rb-atticType" value="cathedral"><span>Cathedral ceiling or flat roof</span></label></div></div><div class="rb-q" id="rb-atticLevelQ"><span class="rb-label">How much insulation is there now?</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticNow" value="r12" checked><span>Little or none (R-12 or less, under 4&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r25"><span>Some (R-12 to R-25, 4&ndash;8&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r35"><span>Moderate (R-25 to R-35, 8&ndash;11&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="full"><span>Plenty (over R-35)</span></label></div></div><div class="rb-q"><span class="rb-label">Rough quote for the attic work (optional)</span><input type="number" id="rb-atticCost" class="rb-input rb-small" min="0" step="100" placeholder="$ before tax"></div></div>
+          </div>
+          <div class="rb-upg" data-upg="walls">
+            <label class="rb-upg-head"><input type="checkbox" value="walls"><span><strong>Exterior wall insulation</strong><em>Blown-in or exterior board, covering all exterior walls</em></span></label>
+            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Insulation value added</span><div class="opts"><label class="opt"><input type="radio" name="rb-walls" value="low" checked><span>R-7.5 to R-12</span></label><label class="opt"><input type="radio" name="rb-walls" value="mid"><span>R-12 to R-20</span></label><label class="opt"><input type="radio" name="rb-walls" value="high"><span>Over R-20</span></label></div></div></div>
+          </div>
+          <div class="rb-upg" data-upg="basement">
+            <label class="rb-upg-head"><input type="checkbox" value="basement"><span><strong>Basement walls</strong><em>Insulating the full basement wall area</em></span></label>
+            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Insulation value added</span><div class="opts"><label class="opt"><input type="radio" name="rb-basement" value="mid" checked><span>R-10 to R-22</span></label><label class="opt"><input type="radio" name="rb-basement" value="high"><span>Over R-22</span></label></div></div></div>
+          </div>
+          <div class="rb-upg" data-upg="crawl">
+            <label class="rb-upg-head"><input type="checkbox" value="crawl"><span><strong>Crawl space</strong><em>Insulating the crawl space walls or ceiling</em></span></label>
+            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">What's being insulated</span><div class="opts"><label class="opt"><input type="radio" name="rb-crawl" value="wallMid" checked><span>Walls, R-10 to R-22</span></label><label class="opt"><input type="radio" name="rb-crawl" value="wallHigh"><span>Walls, over R-22</span></label><label class="opt"><input type="radio" name="rb-crawl" value="ceiling"><span>Ceiling, over R-24</span></label></div></div></div>
+          </div>
+          <div class="rb-upg" data-upg="header">
+            <label class="rb-upg-head"><input type="checkbox" value="header"><span><strong>Rim joists / foundation header</strong><em>Only counts alongside basement or crawl space wall work</em></span></label>
+            
+          </div>
+          <div class="rb-upg" data-upg="slab">
+            <label class="rb-upg-head"><input type="checkbox" value="slab"><span><strong>Basement floor slab</strong><em>Insulating at least half the slab</em></span></label>
+            
+          </div>
+          <div class="rb-upg" data-upg="windows">
+            <label class="rb-upg-head"><input type="checkbox" value="windows"><span><strong>ENERGY STAR windows and doors</strong><em>Full-frame replacements, $100 per opening</em></span></label>
+            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Number of openings</span><input type="number" id="rb-windowCount" class="rb-input rb-small" min="1" max="60" value="8"></div></div>
+          </div>
+          <div class="rb-upg" data-upg="air">
+            <label class="rb-upg-head"><input type="checkbox" value="air"><span><strong>Air sealing</strong><em>Paid if your home meets the airtightness target after the work</em></span></label>
+            
+          </div>
+        </section>
+      </form>
+      <aside class="rb-panel" aria-live="polite">
+        <div class="rb-house" aria-hidden="true">
+          <svg viewBox="0 0 320 290">
+            <defs><pattern id="rb-batt" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="rb-batt-bg"/><path d="M0 5 Q2.5 0 5 5 T10 5" class="rb-batt-line"/></pattern></defs>
+            <rect x="0" y="204" width="320" height="86" class="rb-ground"/>
+            <polygon class="rb-zone" data-z="attic" points="66,104 160,44 254,104"/>
+            <rect class="rb-zone" data-z="walls" x="60" y="108" width="12" height="92"/>
+            <rect class="rb-zone" data-z="walls" x="248" y="108" width="12" height="92"/>
+            <rect class="rb-zone" data-z="windows" x="98" y="132" width="30" height="36"/>
+            <rect class="rb-zone" data-z="windows" x="192" y="132" width="30" height="36"/>
+            <rect class="rb-zone" data-z="header" x="72" y="198" width="176" height="8"/>
+            <rect class="rb-zone" data-z="basement" x="60" y="206" width="12" height="62"/>
+            <rect class="rb-zone" data-z="basement" x="248" y="206" width="12" height="62"/>
+            <rect class="rb-zone" data-z="slab" x="72" y="262" width="176" height="6"/>
+            <polyline class="rb-shell" points="40,110 160,30 280,110"/>
+            <rect class="rb-shell" x="60" y="108" width="200" height="160"/>
+            <line class="rb-shell" x1="60" y1="206" x2="260" y2="206"/>
+            <line x1="10" y1="204" x2="310" y2="204" class="rb-gline"/>
+          </svg>
+        </div>
+        <div class="rb-result">
+          <p class="rb-total-label">Estimated rebate</p>
+          <div class="rb-total" id="rb-total">$0</div>
+          <p class="rb-path" id="rb-path">Choose an upgrade to see your estimate.</p>
+          <div id="rb-notes"></div>
+          <ul class="rb-lines" id="rb-lines"></ul>
+          <button class="rb-btn" type="button" id="rb-quoteBtn" disabled>Get my free quote</button>
+          <form class="rb-lead" id="rb-lead" novalidate hidden>
+            <div class="rb-row"><label for="rb-lname">Name</label><input class="rb-input" type="text" id="rb-lname" autocomplete="name"></div>
+            <div class="rb-row"><label for="rb-lemail">Email</label><input class="rb-input" type="email" id="rb-lemail" autocomplete="email"></div>
+            <div class="rb-row"><label for="rb-lphone">Phone</label><input class="rb-input" type="tel" id="rb-lphone" autocomplete="tel"></div>
+            <label class="rb-consent"><input type="checkbox" id="rb-lconsent"> <span>I agree to be contacted by Northshore Insulation (example) about my quote. I can unsubscribe anytime.</span></label>
+            <input type="checkbox" name="botcheck" id="rb-botcheck" class="rb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="rb-note rb-stop" id="rb-leadErr" hidden></p>
+            <button class="rb-btn" type="submit" id="rb-submit">Request my quote</button>
+          </form>
+          <div class="rb-sent" id="rb-sent" hidden><strong>Request sent</strong><span id="rb-sentMsg"></span></div>
+          <p class="rb-fine" id="rb-fine"></p>
+        </div>
+      </aside>
+    </div>
+    <div class="rf-lead" hidden>
+      <div class="lead-head"><span>Preview mode: the email the business would receive</span><span class="tag">New lead</span></div>
+      <table><tbody></tbody></table>
+    </div>
+  </div>
+  <p class="rb-disclaimer">Rebate amounts are estimates based on publicly posted Home Renovation Savings program details as of November 2026. They aren't a guarantee of funding. Program rules and amounts can change or end without notice, and the program makes all final eligibility and payment decisions. Northshore Insulation (example) isn't affiliated with Enbridge Gas, Save on Energy or the Government of Ontario.</p>
+
+</main>
+<script type="application/json" id="tt-config">{"client": {"slug": "example-insulation", "business": "Northshore Insulation (example)", "phone": "705-555-0123", "leadKey": "", "leadSubject": "New rebate quote request", "thankYou": "Thanks! Someone from Northshore Insulation will call you within one business day.", "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]}, "rebates": {"program": "Home Renovation Savings program", "programUrl": "https://homerenovationsavings.ca", "checked": "November 2026", "deadline": "March 31, 2027", "standaloneAttic": {"r12": 1250, "r25": 1000, "r35": 800, "cathedral": 750, "pctOfCost": 0.5}, "bundleAttic": {"r12": 1500, "r25": 1200, "r35": 900, "cathedral": 780}, "walls": {"low": 1200, "mid": 2100, "high": 3600}, "basement": {"mid": 750, "high": 1500}, "crawl": {"wallMid": 600, "wallHigh": 1200, "ceiling": 600}, "header": 300, "slab": 500, "window": 100, "air": 200, "thirdBonus": 500, "assessment": 600, "caps": {"gas": 5000, "other": 10000}, "verify": ["basement.mid could not be confirmed from public sources", "crawl.ceiling could not be confirmed from public sources", "whether caps include the three-upgrade bonus and assessment rebate"]}}</script>
+<script>
+/* Rebate finder, white-label version. Built from src/rebate-finder.js (the towntalk.ca demo).
+   Reads everything client-specific from the #tt-config JSON that build_tools.py writes into the page:
+   cfg.client = the client's client.json, cfg.rebates = the shared rebate file (plus any overrides).
+   Leads go to the client's inbox through Web3Forms. With no leadKey set, the page runs in preview
+   mode: nothing is sent, and the lead email is shown on screen instead. */
+(function () {
+  var root = document.getElementById('rebate-finder');
+  if (!root) return;
+  var cfg = JSON.parse(document.getElementById('tt-config').textContent);
+  var C = cfg.client, P = cfg.rebates;
+  var framed = window.parent !== window;
+
+  // Hide upgrades this client doesn't install.
+  if (C.upgrades && C.upgrades.length) {
+    Array.prototype.forEach.call(root.querySelectorAll('.rb-upg'), function (u) {
+      if (C.upgrades.indexOf(u.getAttribute('data-upg')) < 0) u.parentNode.removeChild(u);
+    });
+  }
+
+  var LABEL = { attic: 'Attic insulation', walls: 'Exterior walls', basement: 'Basement walls', crawl: 'Crawl space',
+    header: 'Rim joists / header', slab: 'Basement slab', windows: 'Windows and doors', air: 'Air sealing' };
+  var HOME = { detached: 'Detached', semi: 'Semi-detached', row: 'Row or townhouse', mobile: 'Mobile home on foundation', stacked: 'Stacked townhouse or condo' };
+  var HEAT = { gas: 'Natural gas (Enbridge)', 'gas-other': 'Natural gas (other utility)', electric: 'Electricity', oil: 'Oil', propane: 'Propane', wood: 'Wood' };
+  // Foundation items count as one upgrade toward the 2- and 3-upgrade thresholds (conservative).
+  var GROUP = { basement: 'foundation', crawl: 'foundation', header: 'foundation', slab: 'foundation' };
+
+  function $(s) { return root.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(root.querySelectorAll(s)); }
+  function val(n) { var i = root.querySelector('input[name="rb-' + n + '"]:checked'); return i ? i.value : undefined; }
+  function money(n) { return '$' + Math.round(n).toLocaleString('en-CA'); }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function selected() { return $$('.rb-upg-head input:checked').map(function (i) { return i.value; }); }
+  function hasFoundationWall(sel) { return sel.indexOf('basement') > -1 || sel.indexOf('crawl') > -1; }
+  function has(sel, k) { return sel.indexOf(k) > -1; }
+
+  $('#rb-fine').textContent = 'Estimate only, based on published program amounts as of ' + P.checked +
+    '. Final rebates are confirmed by the program after your Energy Advisor’s follow-up assessment. The program runs to ' +
+    P.deadline + ' and can end early. Work must not start before your first assessment.';
+
+  var estimate = { total: 0, lines: [], path: '' };
+
+  function calc() {
+    var sel = selected(), notes = [], lines = [], total = 0, path = '';
+    var postal = $('#rb-postal').value.trim().toUpperCase();
+    if (postal && !/^[KLMNP]/.test(postal)) return stop('This program is for Ontario homes. Check your postal code.');
+    if (val('own') === 'renter') return stop('Rebates go to the property owner. Ask your landlord, who can apply for a rental home.');
+    if (val('htype') === 'stacked') return stop('Stacked townhouses and condo units aren’t eligible for this program.');
+    if (val('heat') === 'gas-other') return stop('Gas-heated homes need to be Enbridge Gas customers to qualify.');
+    if (!sel.length) return render(0, [], 'Choose an upgrade to see your estimate.', []);
+
+    var gas = val('heat') === 'gas';
+    var atticNow = val('atticNow'), atticType = val('atticType');
+    var units = {};
+    sel.forEach(function (s) { if (!(s === 'header' && !hasFoundationWall(sel))) units[GROUP[s] || s] = 1; });
+    if (has(sel, 'header') && !hasFoundationWall(sel)) notes.push('Rim joist insulation only qualifies alongside basement or crawl space wall work.');
+    if (has(sel, 'attic') && atticType === 'standard' && atticNow === 'full') notes.push('Attics already above R-35 don’t qualify for the attic rebate.');
+    var atticOk = has(sel, 'attic') && !(atticType === 'standard' && atticNow === 'full');
+    if (!atticOk) delete units.attic;
+    var count = Object.keys(units).length;
+
+    // Path A: attic on its own, no assessment needed
+    if (count === 1 && units.attic) {
+      var amt = atticType === 'cathedral' ? P.standaloneAttic.cathedral : P.standaloneAttic[atticNow];
+      var cost = parseFloat($('#rb-atticCost').value);
+      if (cost > 0 && cost * P.standaloneAttic.pctOfCost < amt) {
+        amt = cost * P.standaloneAttic.pctOfCost;
+        notes.push('The attic-only rebate covers up to half the project cost.');
+      }
+      lines.push(['Attic insulation', amt]);
+      var bundleAmt = (atticType === 'cathedral' ? P.bundleAttic.cathedral : P.bundleAttic[atticNow]) + P.assessment;
+      notes.push('Adding a second upgrade with an energy assessment would raise the attic portion to about ' + money(bundleAmt) + ' including the assessment rebate.');
+      return render(amt, lines, 'Attic-only path: no energy assessment needed.', notes);
+    }
+
+    if (count < 2) {
+      notes.push('Add one more upgrade, such as attic insulation, to unlock these rebates.');
+      return render(0, [], 'Most insulation rebates need two or more upgrades.', notes);
+    }
+
+    // Path B: bundle with energy assessment
+    var measures = 0;
+    function add(k, a) { lines.push([LABEL[k], a]); measures += a; }
+    if (atticOk) add('attic', atticType === 'cathedral' ? P.bundleAttic.cathedral : P.bundleAttic[atticNow]);
+    if (has(sel, 'walls')) add('walls', P.walls[val('walls')]);
+    if (has(sel, 'basement')) add('basement', P.basement[val('basement')]);
+    if (has(sel, 'crawl')) add('crawl', P.crawl[val('crawl')]);
+    if (has(sel, 'header') && hasFoundationWall(sel)) add('header', P.header);
+    if (has(sel, 'slab')) add('slab', P.slab);
+    if (has(sel, 'windows')) {
+      var n = Math.max(0, parseInt($('#rb-windowCount').value, 10) || 0);
+      if (n < 3) notes.push('Windows need at least three openings, or one door or skylight.');
+      add('windows', n * P.window);
+    }
+    if (has(sel, 'air')) { add('air', P.air); notes.push('Air sealing is paid only if the target is met, so it’s safest as a third upgrade.'); }
+    var cap = gas ? P.caps.gas : P.caps.other;
+    if (measures > cap) { lines.push(['Program maximum applied', cap - measures]); measures = cap; }
+    if (count >= 3) lines.push(['Bonus for three upgrades', P.thirdBonus]);
+    lines.push(['Energy assessments', P.assessment]);
+    total = measures + (count >= 3 ? P.thirdBonus : 0) + P.assessment;
+    path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
+    if (count === 2) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
+    return render(total, lines, path, notes);
+  }
+
+  function stop(msg) { render(0, [], 'Not eligible as entered.', [msg], true); }
+
+  function render(total, lines, path, notes, blocked) {
+    $('#rb-total').textContent = money(total);
+    $('#rb-path').textContent = path;
+    $('#rb-lines').innerHTML = lines.map(function (l) {
+      return '<li><span>' + l[0] + '</span><span>' + (l[1] < 0 ? '−' + money(-l[1]) : money(l[1])) + '</span></li>';
+    }).join('');
+    $('#rb-notes').innerHTML = notes.map(function (n) { return '<p class="rb-note' + (blocked ? ' rb-stop' : '') + '">' + n + '</p>'; }).join('');
+    $('#rb-quoteBtn').disabled = total <= 0;
+    var sel = blocked ? [] : selected();
+    $$('.rb-zone').forEach(function (z) {
+      var k = z.getAttribute('data-z');
+      var on = has(sel, k) || (k === 'basement' && has(sel, 'crawl') && val('crawl') !== 'ceiling') ||
+        (k === 'header' && has(sel, 'crawl') && val('crawl') === 'ceiling');
+      z.classList.toggle('on', on);
+    });
+    estimate = { total: total, lines: lines, path: path };
+  }
+
+  $$('.rb-upg-head input').forEach(function (cb) {
+    cb.addEventListener('change', function () { cb.closest('.rb-upg').classList.toggle('open', cb.checked); });
+  });
+  root.addEventListener('change', function (e) {
+    if (e.target.name === 'rb-atticType') $('#rb-atticLevelQ').style.display = val('atticType') === 'cathedral' ? 'none' : '';
+  });
+  var main = $('.rb-main');
+  main.addEventListener('input', calc);
+  main.addEventListener('change', calc);
+
+  $('#rb-quoteBtn').addEventListener('click', function () {
+    $('#rb-lead').hidden = false; $('#rb-quoteBtn').hidden = true; $('#rb-lname').focus();
+  });
+
+  function tell(msg) { if (framed) try { window.parent.postMessage(Object.assign({ tt: 1, slug: C.slug }, msg), '*'); } catch (e) {} }
+
+  function done(rows, sent) {
+    $('#rb-lead').hidden = true; $('#rb-sent').hidden = false;
+    $('#rb-sentMsg').textContent = sent ? (C.thankYou || (C.business + ' will be in touch shortly.'))
+      : 'Preview mode: nothing was sent. Once a lead key is set, this goes straight to ' + C.business + '.';
+    if (!sent) {
+      var lead = root.querySelector('.rf-lead');
+      lead.querySelector('tbody').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+      lead.hidden = false;
+    }
+    var ev = { estimate: Math.round(estimate.total), upgrades: selected().length };
+    tell({ type: 'lead', detail: ev });
+    if (!framed && window.gtag) window.gtag('event', 'rebate_lead', { value: ev.estimate, currency: 'CAD' });
+  }
+
+  $('#rb-lead').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('#rb-leadErr');
+    var name = $('#rb-lname').value.trim(), email = $('#rb-lemail').value.trim();
+    if (!name || !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Enter your name and a valid email.'; err.hidden = false; return; }
+    if (!$('#rb-lconsent').checked) { err.textContent = 'Check the consent box so we can contact you.'; err.hidden = false; return; }
+    err.hidden = true;
+    var rows = [
+      ['Name', name], ['Email', email], ['Phone', $('#rb-lphone').value.trim() || '—'],
+      ['Postal code', $('#rb-postal').value.trim().toUpperCase() || '—'],
+      ['Home', HOME[val('htype')]], ['Owner', val('own') === 'landlord' ? 'Landlord (rental)' : 'Lives in the home'],
+      ['Heating', HEAT[val('heat')]],
+      ['Upgrades', selected().map(function (k) { return LABEL[k]; }).join(', ')],
+      ['Estimated rebate', money(estimate.total)], ['Path', estimate.path],
+      ['Breakdown', estimate.lines.map(function (l) { return l[0] + ': ' + money(l[1]); }).join('; ')],
+      ['Consent', 'Agreed to be contacted by ' + C.business + ' about this quote']
+    ];
+    if (!C.leadKey) return done(rows, false);
+    if ($('#rb-botcheck').checked) return done(rows, true); // bots tick the hidden box; drop silently
+    var btn = $('#rb-submit'); btn.disabled = true; btn.textContent = 'Sending…';
+    var body = { access_key: C.leadKey, subject: (C.leadSubject || 'New rebate quote request') + ': ' + name + ', ' + money(estimate.total),
+      from_name: C.business + ' rebate calculator', replyto: email, botcheck: '' };
+    rows.forEach(function (r) { body[r[0]] = r[1]; });
+    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.success) throw new Error(j.message || 'failed'); done(rows, true); })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = 'Request my quote';
+        err.textContent = 'Sorry, that didn’t go through. Please try again' + (C.phone ? ' or call ' + C.phone : '') + '.';
+        err.hidden = false;
+      });
+  });
+
+  // Keep the embedding page's iframe the same height as this page.
+  var lastH = 0;
+  function sendHeight() {
+    var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if (h !== lastH) { lastH = h; tell({ type: 'height', height: h }); }
+  }
+  if (framed) {
+    if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.documentElement);
+    window.addEventListener('load', sendHeight);
+    setInterval(sendHeight, 1000);
+  }
+
+  calc();
+})();
+
+</script>
+</body>
+</html>

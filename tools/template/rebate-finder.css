@@ -1,0 +1,106 @@
+/* Rebate finder, white-label version. Every brand choice is a variable below; build_tools.py
+   fills the :root values from each client's client.json. Nothing else needs editing per client. */
+:root {
+  --tt-brand: {{color_brand}};          /* buttons, selected answers, highlights */
+  --tt-brand-text: {{color_brandText}}; /* text on top of the brand colour */
+  --tt-bg: {{color_background}};        /* page background around the cards */
+  --tt-surface: {{color_surface}};      /* card background */
+  --tt-text: {{color_text}};            /* main text */
+  --tt-font: {{font_stack}};
+  --tt-heading-font: {{heading_stack}};
+  --tt-heading-case: {{heading_case}};
+  --tt-radius: {{radius}};
+  --tt-muted: color-mix(in srgb, var(--tt-text) 68%, var(--tt-surface));
+  --tt-border: color-mix(in srgb, var(--tt-text) 14%, var(--tt-surface));
+  --tt-soft: color-mix(in srgb, var(--tt-brand) 7%, var(--tt-surface));
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--tt-bg); color: var(--tt-text); font-family: var(--tt-font); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2 { font-family: var(--tt-heading-font); text-transform: var(--tt-heading-case); line-height: 1.1; margin: 0; font-weight: 700; }
+p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--tt-brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.rb-page { max-width: 72rem; margin: 0 auto; }
+.rb { background: var(--tt-bg); color: var(--tt-text); }
+.rb [hidden] { display: none !important; }
+.rb-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--tt-border); }
+.rb-logo img { display: block; max-height: 56px; max-width: 220px; width: auto; height: auto; }
+.rb-logo-text { font-family: var(--tt-heading-font); font-weight: 700; font-size: 1.3rem; }
+.rb-phone { font-weight: 700; text-decoration: none; }
+.rb-phone:hover { text-decoration: underline; }
+.rb-intro { padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 0; display: grid; gap: 0.6rem; }
+.rb-intro h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); max-width: 22ch; }
+.rb-intro p { color: var(--tt-muted); max-width: 60ch; }
+.rb-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; padding: clamp(1rem, 3vw, 2rem); }
+@media (min-width: 900px) { .rb-grid { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; } .rb-panel { position: sticky; top: 1rem; } }
+.rb-grid > * { min-width: 0; }
+.rb-main { display: grid; gap: 1.25rem; }
+.rb-step { background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); padding: 1.25rem 1.25rem 0.5rem; }
+.rb-step h2 { margin: 0 0 0.25rem; font-size: 1.35rem; display: flex; gap: 0.6rem; align-items: baseline; }
+.rb-step h2 span { color: var(--tt-brand); }
+.rb-hint { color: var(--tt-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+.rb-q { margin-bottom: 1.1rem; display: grid; gap: 0.5rem; }
+.rb-label { font-weight: 700; font-size: 0.9rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opt span { display: inline-block; background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); color: var(--tt-text); font-size: 0.9rem; padding: 0.5rem 0.85rem; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.opt span:hover { border-color: var(--tt-brand); }
+.opt input:checked + span { background: var(--tt-brand); color: var(--tt-brand-text); border-color: var(--tt-brand); font-weight: 600; }
+.opt input:focus-visible + span { outline: 3px solid var(--tt-brand); outline-offset: 2px; }
+.rb-input { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--tt-border); border-bottom: 2px solid var(--tt-muted); border-radius: var(--tt-radius); background: var(--tt-surface); color: var(--tt-text); }
+.rb-input:focus { outline: none; border-bottom-color: var(--tt-brand); }
+.rb-small { max-width: 11rem; }
+.rb-upg { border-top: 1px solid var(--tt-border); padding: 0.9rem 0; }
+.rb-upg:first-of-type { border-top: 0; }
+.rb-upg-head { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; }
+.rb-upg-head input { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--tt-brand); flex: none; }
+.rb-upg-head strong { display: block; }
+.rb-upg-head em { font-style: normal; color: var(--tt-muted); font-size: 0.85rem; }
+.rb-upg-body { margin: 0.9rem 0 0 1.9rem; display: none; }
+.rb-upg.open .rb-upg-body { display: block; }
+.rb-panel { background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); overflow: hidden; }
+.rb-house { background: var(--tt-soft); padding: 1rem 1rem 0; }
+.rb-house svg { width: 100%; height: auto; display: block; }
+.rb-ground { fill: var(--tt-border); }
+.rb-gline { stroke: var(--tt-muted); stroke-width: 1; }
+.rb-batt-bg { fill: var(--tt-brand); opacity: 0.22; }
+.rb-batt-line { fill: none; stroke: var(--tt-brand); stroke-width: 1.4; }
+.rb-zone { fill: transparent; stroke: var(--tt-muted); stroke-width: 1.2; stroke-dasharray: 3 3; transition: fill 0.35s; }
+.rb-zone.on { fill: url(#rb-batt); stroke: var(--tt-brand); stroke-dasharray: none; }
+.rb-shell { fill: none; stroke: var(--tt-text); stroke-width: 2; }
+.rb-result { padding: 1.1rem 1.25rem 1.25rem; display: grid; gap: 0.5rem; }
+.rb-total-label { color: var(--tt-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.rb-total { font-family: var(--tt-heading-font); font-weight: 700; font-size: 3.25rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tt-brand); }
+.rb-path { color: var(--tt-muted); font-size: 0.9rem; }
+.rb-note { font-size: 0.85rem; padding: 0.6rem 0.75rem; border-left: 3px solid var(--tt-brand); background: var(--tt-soft); }
+.rb-note.rb-stop { border-left-color: #a12d1c; background: #f8e8e4; color: #3d1610; }
+.rb-lines { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+.rb-lines li { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px dashed var(--tt-border); }
+.rb-lines li span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rb-btn { display: block; width: 100%; padding: 0.95rem; border: 2px solid var(--tt-brand); border-radius: var(--tt-radius); background: var(--tt-brand); color: var(--tt-brand-text); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; margin-top: 0.5rem; }
+.rb-btn:hover:not(:disabled) { background: transparent; color: var(--tt-brand); }
+.rb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.rb-lead { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
+.rb-row { display: grid; gap: 0.3rem; }
+.rb-row label { font-size: 0.8rem; font-weight: 700; }
+.rb-consent { display: flex; gap: 0.5rem; font-size: 0.8rem; color: var(--tt-muted); align-items: flex-start; }
+.rb-consent input { accent-color: var(--tt-brand); margin-top: 0.2rem; flex: none; }
+.rb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rb-sent { text-align: center; padding: 0.5rem 0; font-size: 0.9rem; color: var(--tt-muted); }
+.rb-sent strong { display: block; font-size: 1.1rem; color: var(--tt-text); }
+.rb-fine { font-size: 0.75rem; color: var(--tt-muted); margin-top: 0.5rem; }
+.rf-lead { margin: 0 clamp(1rem, 3vw, 2rem) 1.5rem; background: var(--tt-surface); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); }
+.lead-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--tt-border); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--tt-muted); }
+.lead-head .tag { border: 1px solid var(--tt-brand); color: var(--tt-brand); padding: 0 0.5rem; }
+.rf-lead table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.rf-lead th, .rf-lead td { text-align: left; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--tt-border); vertical-align: top; }
+.rf-lead th { width: 12rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tt-muted); }
+@media (max-width: 520px) { .rf-lead th { width: 8rem; } }
+.rb-disclaimer { font-size: 0.78rem; color: var(--tt-muted); padding: 0 clamp(1rem, 3vw, 2rem) 1.5rem; max-width: 80ch; }

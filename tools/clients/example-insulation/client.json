@@ -1,0 +1,29 @@
+{
+  "_help": "One file per client. Copy this folder (python3 tools/new_client.py <slug> \"<Business name>\"), change the values, add logo.svg or logo.png, then run python3 tools/build_tools.py. Keys starting with _ are notes and are ignored.",
+  "business": "Northshore Insulation (example)",
+  "domains": [],
+  "platform": "wordpress",
+  "phone": "705-555-0123",
+  "colors": {
+    "brand": "#0B5A3C",
+    "brandText": "#FFFFFF",
+    "background": "#F4F6F3",
+    "surface": "#FFFFFF",
+    "text": "#1C2420"
+  },
+  "font": "Inter",
+  "headingFont": "Inter",
+  "headingCase": "none",
+  "corners": "rounded",
+  "headline": "See what Ontario will pay you to insulate.",
+  "intro": "Answer a few questions about your home and the upgrades you're considering. You'll get a rebate estimate in about two minutes, then a free quote from our team.",
+  "button": "Get my free quote",
+  "thankYou": "Thanks! Someone from Northshore Insulation will call you within one business day.",
+  "leadKey": "",
+  "leadSubject": "New rebate quote request",
+  "privacyUrl": "",
+  "ga4Id": "",
+  "rebates": "ontario-hrs",
+  "rebateOverrides": {},
+  "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]
+}

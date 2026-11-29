@@ -1,0 +1,10 @@
+// Cloudflare Workers config for tools.towntalk.ca: serves the prebuilt tools in tools/dist/.
+// Set the Worker's root directory to `tools` and deploy command `npx wrangler deploy` (no build command).
+{
+  "name": "towntalk-tools",
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./dist"
+  },
+  "previews": {}
+}

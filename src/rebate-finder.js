@@ -17,7 +17,7 @@
     basement: { mid: 750 /* VERIFY */, high: 1500 },
     crawl: { wallMid: 600, wallHigh: 1200, ceiling: 600 /* VERIFY */ },
     header: 300, slab: 500, window: 100, air: 200,
-    thirdBonus: 500, assessment: 600,
+    thirdBonus: 500, assessment: 600, assessmentCost: 600,
     caps: { gas: 5000, other: 10000 } /* VERIFY whether cap includes bonus/assessment */
   };
   var LABEL = { attic: 'Attic insulation', walls: 'Exterior walls', basement: 'Basement walls', crawl: 'Crawl space',
@@ -64,14 +64,10 @@
     // Path A: attic on its own, no assessment needed
     if (count === 1 && units.attic) {
       var amt = atticType === 'cathedral' ? P.standaloneAttic.cathedral : P.standaloneAttic[atticNow];
-      var cost = parseFloat($('#rb-atticCost').value);
-      if (cost > 0 && cost * P.standaloneAttic.pctOfCost < amt) {
-        amt = cost * P.standaloneAttic.pctOfCost;
-        notes.push('The attic-only rebate covers up to half the project cost.');
-      }
+      notes.push('The attic-only rebate also can’t be more than half the project cost. Your quote will confirm the final amount.');
       lines.push(['Attic insulation', amt]);
       var bundleAmt = (atticType === 'cathedral' ? P.bundleAttic.cathedral : P.bundleAttic[atticNow]) + P.assessment;
-      notes.push('Adding a second upgrade with an energy assessment would raise the attic portion to about ' + money(bundleAmt) + ' including the assessment rebate.');
+      notes.push('Adding a second upgrade, with before-and-after energy assessments, would raise the attic portion to about ' + money(bundleAmt) + ' including the ' + money(P.assessment) + ' assessment rebate.');
       return render(amt, lines, 'Attic-only path: no energy assessment needed.', notes);
     }
 
@@ -98,7 +94,8 @@
     var cap = gas ? P.caps.gas : P.caps.other;
     if (measures > cap) { lines.push(['Program maximum applied', cap - measures]); measures = cap; }
     if (count >= 3) lines.push(['Bonus for three upgrades', P.thirdBonus]);
-    lines.push(['Energy assessments', P.assessment]);
+    lines.push(['Energy assessment rebate', P.assessment]);
+    notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
     total = measures + (count >= 3 ? P.thirdBonus : 0) + P.assessment;
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
     if (count === 2) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');

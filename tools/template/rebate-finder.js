@@ -61,14 +61,10 @@
     // Path A: attic on its own, no assessment needed
     if (count === 1 && units.attic) {
       var amt = atticType === 'cathedral' ? P.standaloneAttic.cathedral : P.standaloneAttic[atticNow];
-      var cost = parseFloat($('#rb-atticCost').value);
-      if (cost > 0 && cost * P.standaloneAttic.pctOfCost < amt) {
-        amt = cost * P.standaloneAttic.pctOfCost;
-        notes.push('The attic-only rebate covers up to half the project cost.');
-      }
+      notes.push('The attic-only rebate also can’t be more than half the project cost. Your quote will confirm the final amount.');
       lines.push(['Attic insulation', amt]);
       var bundleAmt = (atticType === 'cathedral' ? P.bundleAttic.cathedral : P.bundleAttic[atticNow]) + P.assessment;
-      notes.push('Adding a second upgrade with an energy assessment would raise the attic portion to about ' + money(bundleAmt) + ' including the assessment rebate.');
+      notes.push('Adding a second upgrade, with before-and-after energy assessments, would raise the attic portion to about ' + money(bundleAmt) + ' including the ' + money(P.assessment) + ' assessment rebate.');
       return render(amt, lines, 'Attic-only path: no energy assessment needed.', notes);
     }
 
@@ -95,7 +91,8 @@
     var cap = gas ? P.caps.gas : P.caps.other;
     if (measures > cap) { lines.push(['Program maximum applied', cap - measures]); measures = cap; }
     if (count >= 3) lines.push(['Bonus for three upgrades', P.thirdBonus]);
-    lines.push(['Energy assessments', P.assessment]);
+    lines.push(['Energy assessment rebate', P.assessment]);
+    notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
     total = measures + (count >= 3 ? P.thirdBonus : 0) + P.assessment;
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
     if (count === 2) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
@@ -173,7 +170,8 @@
     if ($('#rb-botcheck').checked) return done(rows, true); // bots tick the hidden box; drop silently
     var btn = $('#rb-submit'); btn.disabled = true; btn.textContent = 'Sending…';
     var body = { access_key: C.leadKey, subject: (C.leadSubject || 'New rebate quote request') + ': ' + name + ', ' + money(estimate.total),
-      from_name: C.business + ' rebate calculator', replyto: email, botcheck: '' };
+      from_name: C.business + ' rebate calculator', replyto: email, botcheck: '',
+      'Next step': 'New rebate lead. The homeowner wants a quote and an energy advisor referral. Please send both within 1 business day.' };
     rows.forEach(function (r) { body[r[0]] = r[1]; });
     fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })

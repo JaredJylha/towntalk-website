@@ -16,14 +16,22 @@
   "headingCase": "none",
   "corners": "rounded",
   "headline": "See what Ontario will pay you to insulate.",
-  "intro": "Answer a few questions about your home and the upgrades you're considering. You'll get a rebate estimate in about two minutes, then a free quote from our team.",
-  "button": "Get my free quote",
-  "thankYou": "Thanks! Someone from Northshore Insulation will call you within one business day.",
+  "intro": "Answer a few questions to see your estimated rebate. Then we'll quote the work and connect you with an energy advisor, so your home gets assessed, upgraded and reassessed fast.",
+  "button": "Get my quote and advisor referral",
+  "thankYou": "Thanks! Northshore Insulation will call you within one business day with your quote and an energy advisor referral.",
   "leadKey": "",
   "leadSubject": "New rebate quote request",
   "privacyUrl": "",
   "ga4Id": "",
   "rebates": "ontario-hrs",
   "rebateOverrides": {},
-  "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]
+  "upgrades": [
+    "attic",
+    "walls",
+    "basement",
+    "crawl",
+    "header",
+    "slab",
+    "air"
+  ]
 }

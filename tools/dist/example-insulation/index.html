@@ -238,7 +238,7 @@ button, input { font: inherit; }
   <p class="rb-disclaimer">Rebate amounts are estimates based on publicly posted Home Renovation Savings program details as of November 2026. They aren't a guarantee of funding. Program rules and amounts can change or end without notice, and the program makes all final eligibility and payment decisions. Northshore Insulation (example) isn't affiliated with Enbridge Gas, Save on Energy or the Government of Ontario.</p>
 
 </main>
-<script type="application/json" id="tt-config">{"client": {"slug": "example-insulation", "business": "Northshore Insulation (example)", "phone": "705-555-0123", "leadKey": "", "leadSubject": "New rebate quote request", "thankYou": "Thanks! Northshore Insulation will call you within one business day with your quote and an energy advisor referral.", "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]}, "rebates": {"program": "Home Renovation Savings program", "programUrl": "https://homerenovationsavings.ca", "checked": "November 2026", "deadline": "March 31, 2027", "standaloneAttic": {"r12": 1250, "r25": 1000, "r35": 800, "cathedral": 750, "pctOfCost": 0.5}, "bundleAttic": {"r12": 1500, "r25": 1200, "r35": 900, "cathedral": 780}, "walls": {"low": 1200, "mid": 2100, "high": 3600}, "basement": {"mid": 750, "high": 1500}, "crawl": {"wallMid": 600, "wallHigh": 1200, "ceiling": 600}, "header": 300, "slab": 500, "window": 100, "air": 200, "thirdBonus": 500, "assessment": 600, "assessmentCost": 600, "caps": {"gas": 5000, "other": 10000}, "verify": ["basement.mid could not be confirmed from public sources", "crawl.ceiling could not be confirmed from public sources", "whether caps include the three-upgrade bonus and assessment rebate"], "_assessmentCost": "Price of both energy assessments before tax, confirmed by Jared Nov 30, 2026"}}</script>
+<script type="application/json" id="tt-config">{"client": {"slug": "example-insulation", "business": "Northshore Insulation (example)", "phone": "705-555-0123", "leadKey": "", "leadSubject": "New rebate quote request", "thankYou": "Thanks! Northshore Insulation will call you within one business day with your quote and an energy advisor referral.", "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]}, "rebates": {"program": "Home Renovation Savings program", "programUrl": "https://homerenovationsavings.ca", "checked": "November 2026", "deadline": "March 31, 2027", "standaloneAttic": {"r12": 1250, "r25": 1000, "r35": 800, "cathedral": 750, "pctOfCost": 0.5}, "bundleAttic": {"r12": 1500, "r25": 1200, "r35": 900, "cathedral": 780}, "walls": {"low": 1200, "mid": 2100, "high": 3600}, "basement": {"mid": 900, "high": 1500}, "crawl": {"wallMid": 600, "wallHigh": 1200, "ceiling": 1200}, "header": 300, "slab": 500, "window": 100, "air": 200, "thirdBonus": 0, "assessment": 600, "assessmentCost": 600, "caps": {"gas": 5000, "other": 10000}, "_assessmentCost": "Price of both energy assessments before tax, confirmed by Jared Nov 30, 2026", "_sources": ["Assessment stream Terms and Conditions (version Nov 2025) s.7(d): caps of $5,000 gas / $10,000 other include the $600 assessment rebate. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Terms-and-Conditions.pdf", "Additional Program Eligibility Requirements (version Nov 2025) s.5e basement walls R-10 to R-22 $900, over R-22 $1,500; s.5f crawl walls $600/$1,200, crawl ceiling over R-24 $1,200. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Additional-Program-Eligibility-Requirements.pdf", "No bonus for three or more upgrades appears in either document, so thirdBonus is 0. Checked Nov 30, 2026.", "Extension to March 31, 2027 per contractor sources citing an Enbridge contractor notice of Oct 27, 2026 (https://www.gni.ca/blog/home-renovation-savings-program-extended-into-2027); not yet in the official documents."]}}</script>
 <script>
 /* Rebate finder, white-label version. Built from src/rebate-finder.js (the towntalk.ca demo).
    Reads everything client-specific from the #tt-config JSON that build_tools.py writes into the page:
@@ -331,13 +331,16 @@ button, input { font: inherit; }
     }
     if (has(sel, 'air')) { add('air', P.air); notes.push('Air sealing is paid only if the target is met, so it’s safest as a third upgrade.'); }
     var cap = gas ? P.caps.gas : P.caps.other;
-    if (measures > cap) { lines.push(['Program maximum applied', cap - measures]); measures = cap; }
-    if (count >= 3) lines.push(['Bonus for three upgrades', P.thirdBonus]);
+    // The program maximum includes the assessment rebate (Terms and Conditions s.7(d)).
+    var bonus = count >= 3 ? (P.thirdBonus || 0) : 0;
+    var room = cap - P.assessment - bonus;
+    if (measures > room) { lines.push(['Program maximum applied', room - measures]); measures = room; }
+    if (bonus) lines.push(['Bonus for three upgrades', bonus]);
     lines.push(['Energy assessment rebate', P.assessment]);
     notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
-    total = measures + (count >= 3 ? P.thirdBonus : 0) + P.assessment;
+    total = measures + bonus + P.assessment;
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
-    if (count === 2) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
+    if (count === 2 && P.thirdBonus) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
     return render(total, lines, path, notes);
   }
 

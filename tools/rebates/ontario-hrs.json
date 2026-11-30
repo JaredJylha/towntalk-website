@@ -22,29 +22,30 @@
     "high": 3600
   },
   "basement": {
-    "mid": 750,
+    "mid": 900,
     "high": 1500
   },
   "crawl": {
     "wallMid": 600,
     "wallHigh": 1200,
-    "ceiling": 600
+    "ceiling": 1200
   },
   "header": 300,
   "slab": 500,
   "window": 100,
   "air": 200,
-  "thirdBonus": 500,
+  "thirdBonus": 0,
   "assessment": 600,
   "assessmentCost": 600,
   "caps": {
     "gas": 5000,
     "other": 10000
   },
-  "verify": [
-    "basement.mid could not be confirmed from public sources",
-    "crawl.ceiling could not be confirmed from public sources",
-    "whether caps include the three-upgrade bonus and assessment rebate"
-  ],
-  "_assessmentCost": "Price of both energy assessments before tax, confirmed by Jared Nov 30, 2026"
+  "_assessmentCost": "Price of both energy assessments before tax, confirmed by Jared Nov 30, 2026",
+  "_sources": [
+    "Assessment stream Terms and Conditions (version Nov 2025) s.7(d): caps of $5,000 gas / $10,000 other include the $600 assessment rebate. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Terms-and-Conditions.pdf",
+    "Additional Program Eligibility Requirements (version Nov 2025) s.5e basement walls R-10 to R-22 $900, over R-22 $1,500; s.5f crawl walls $600/$1,200, crawl ceiling over R-24 $1,200. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Additional-Program-Eligibility-Requirements.pdf",
+    "No bonus for three or more upgrades appears in either document, so thirdBonus is 0. Checked Nov 30, 2026.",
+    "Extension to March 31, 2027 per contractor sources citing an Enbridge contractor notice of Oct 27, 2026 (https://www.gni.ca/blog/home-renovation-savings-program-extended-into-2027); not yet in the official documents."
+  ]
 }

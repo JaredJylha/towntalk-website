@@ -89,13 +89,16 @@
     }
     if (has(sel, 'air')) { add('air', P.air); notes.push('Air sealing is paid only if the target is met, so it’s safest as a third upgrade.'); }
     var cap = gas ? P.caps.gas : P.caps.other;
-    if (measures > cap) { lines.push(['Program maximum applied', cap - measures]); measures = cap; }
-    if (count >= 3) lines.push(['Bonus for three upgrades', P.thirdBonus]);
+    // The program maximum includes the assessment rebate (Terms and Conditions s.7(d)).
+    var bonus = count >= 3 ? (P.thirdBonus || 0) : 0;
+    var room = cap - P.assessment - bonus;
+    if (measures > room) { lines.push(['Program maximum applied', room - measures]); measures = room; }
+    if (bonus) lines.push(['Bonus for three upgrades', bonus]);
     lines.push(['Energy assessment rebate', P.assessment]);
     notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
-    total = measures + (count >= 3 ? P.thirdBonus : 0) + P.assessment;
+    total = measures + bonus + P.assessment;
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
-    if (count === 2) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
+    if (count === 2 && P.thirdBonus) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
     return render(total, lines, path, notes);
   }
 

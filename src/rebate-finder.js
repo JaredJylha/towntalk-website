@@ -2,8 +2,7 @@
    Jared's contractor tool, restyled for the Town Talk site. Estimates rebates under Ontario's
    Home Renovation Savings program (Enbridge / Save on Energy). The demo never sends anything:
    on submit it shows the lead a contractor's sales team would receive.
-   Check every amount against homerenovationsavings.ca before a client launch; lines marked
-   VERIFY could not be confirmed from public sources. */
+   Amounts checked against the official program documents on Nov 30, 2026 (see tools/rebates/ontario-hrs.json for sources). */
 (function () {
   var root = document.getElementById('rebate-finder');
   if (!root) return;
@@ -14,11 +13,11 @@
     standaloneAttic: { r12: 1250, r25: 1000, r35: 800, cathedral: 750, pctOfCost: 0.5 },
     bundleAttic: { r12: 1500, r25: 1200, r35: 900, cathedral: 780 },
     walls: { low: 1200, mid: 2100, high: 3600 },
-    basement: { mid: 750 /* VERIFY */, high: 1500 },
-    crawl: { wallMid: 600, wallHigh: 1200, ceiling: 600 /* VERIFY */ },
+    basement: { mid: 900, high: 1500 },
+    crawl: { wallMid: 600, wallHigh: 1200, ceiling: 1200 },
     header: 300, slab: 500, window: 100, air: 200,
-    thirdBonus: 500, assessment: 600, assessmentCost: 600,
-    caps: { gas: 5000, other: 10000 } /* VERIFY whether cap includes bonus/assessment */
+    thirdBonus: 0 /* no 3-upgrade bonus in program documents (checked Nov 30, 2026) */, assessment: 600, assessmentCost: 600,
+    caps: { gas: 5000, other: 10000 } /* includes the $600 assessment rebate */
   };
   var LABEL = { attic: 'Attic insulation', walls: 'Exterior walls', basement: 'Basement walls', crawl: 'Crawl space',
     header: 'Rim joists / header', slab: 'Basement slab', windows: 'Windows and doors', air: 'Air sealing' };
@@ -92,13 +91,16 @@
     }
     if (has(sel, 'air')) { add('air', P.air); notes.push('Air sealing is paid only if the target is met, so it’s safest as a third upgrade.'); }
     var cap = gas ? P.caps.gas : P.caps.other;
-    if (measures > cap) { lines.push(['Program maximum applied', cap - measures]); measures = cap; }
-    if (count >= 3) lines.push(['Bonus for three upgrades', P.thirdBonus]);
+    // The program maximum includes the assessment rebate (Terms and Conditions s.7(d)).
+    var bonus = count >= 3 ? (P.thirdBonus || 0) : 0;
+    var room = cap - P.assessment - bonus;
+    if (measures > room) { lines.push(['Program maximum applied', room - measures]); measures = room; }
+    if (bonus) lines.push(['Bonus for three upgrades', bonus]);
     lines.push(['Energy assessment rebate', P.assessment]);
     notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
-    total = measures + (count >= 3 ? P.thirdBonus : 0) + P.assessment;
+    total = measures + bonus + P.assessment;
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
-    if (count === 2) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
+    if (count === 2 && P.thirdBonus) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
     return render(total, lines, path, notes);
   }
 

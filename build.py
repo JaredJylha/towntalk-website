@@ -192,7 +192,14 @@ TECHNOLOGY = '''<section class="page-hero">
     </div>
     <div class="rb-intro">
       <h3>See what Ontario will pay you to insulate.</h3>
-      <p>Answer a few questions about your home and the upgrades you're considering. You'll get an estimate under the Home Renovation Savings program in about two minutes.</p>
+      <p>Answer a few questions to see your estimated rebate. Then we'll quote the work and connect you with an energy advisor, so your home gets assessed, upgraded and reassessed fast.</p>
+      <p class="rb-how-head">Here's how we make it fast:</p>
+      <ol class="rb-how">
+        <li>We send you a free quote for the work.</li>
+        <li>We refer you to a registered energy advisor for your first assessment.</li>
+        <li>We complete the insulation.</li>
+        <li>The advisor does your final assessment so you can claim your rebate.</li>
+      </ol>
     </div>
     <div class="rb-grid">
       <form class="rb-main" onsubmit="return false">
@@ -209,7 +216,7 @@ TECHNOLOGY = '''<section class="page-hero">
           <p class="rb-hint">Pick everything you might do. Two or more upgrades usually unlock a bigger rebate.</p>
           <div class="rb-upg" data-upg="attic">
             <label class="rb-upg-head"><input type="checkbox" value="attic"><span><strong>Attic insulation</strong><em>Top up the attic floor to R-50 or higher</em></span></label>
-            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Roof style</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticType" value="standard" checked><span>Standard attic</span></label><label class="opt"><input type="radio" name="rb-atticType" value="cathedral"><span>Cathedral ceiling or flat roof</span></label></div></div><div class="rb-q" id="rb-atticLevelQ"><span class="rb-label">How much insulation is there now?</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticNow" value="r12" checked><span>Little or none (R-12 or less, under 4&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r25"><span>Some (R-12 to R-25, 4&ndash;8&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r35"><span>Moderate (R-25 to R-35, 8&ndash;11&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="full"><span>Plenty (over R-35)</span></label></div></div><div class="rb-q"><span class="rb-label">Rough quote for the attic work (optional)</span><input type="number" id="rb-atticCost" class="rb-input rb-small" min="0" step="100" placeholder="$ before tax"></div></div>
+            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Roof style</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticType" value="standard" checked><span>Standard attic</span></label><label class="opt"><input type="radio" name="rb-atticType" value="cathedral"><span>Cathedral ceiling or flat roof</span></label></div></div><div class="rb-q" id="rb-atticLevelQ"><span class="rb-label">How much insulation is there now?</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticNow" value="r12" checked><span>Little or none (R-12 or less, under 4&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r25"><span>Some (R-12 to R-25, 4&ndash;8&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r35"><span>Moderate (R-25 to R-35, 8&ndash;11&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="full"><span>Plenty (over R-35)</span></label></div></div></div>
           </div>
           <div class="rb-upg" data-upg="walls">
             <label class="rb-upg-head"><input type="checkbox" value="walls"><span><strong>Exterior wall insulation</strong><em>Blown-in or exterior board, covering all exterior walls</em></span></label>
@@ -267,7 +274,7 @@ TECHNOLOGY = '''<section class="page-hero">
           <p class="rb-path" id="rb-path">Choose an upgrade to see your estimate.</p>
           <div id="rb-notes"></div>
           <ul class="rb-lines" id="rb-lines"></ul>
-          <button class="rb-btn" type="button" id="rb-quoteBtn" disabled>Get my free quote</button>
+          <button class="rb-btn" type="button" id="rb-quoteBtn" disabled>Get my quote and advisor referral</button>
           <form class="rb-lead" id="rb-lead" novalidate hidden>
             <div class="rb-row"><label for="rb-lname">Name</label><input class="rb-input" type="text" id="rb-lname" autocomplete="name"></div>
             <div class="rb-row"><label for="rb-lemail">Email</label><input class="rb-input" type="email" id="rb-lemail" autocomplete="email"></div>
@@ -276,7 +283,7 @@ TECHNOLOGY = '''<section class="page-hero">
             <p class="rb-note rb-stop" id="rb-leadErr" hidden></p>
             <button class="rb-btn" type="submit">Request my quote</button>
           </form>
-          <div class="rb-sent" id="rb-sent" hidden><strong>Request sent</strong><span>Demo mode: nothing was sent. On your site, the lead below goes straight to your inbox or CRM.</span></div>
+          <div class="rb-sent" id="rb-sent" hidden><strong>Request sent</strong><span>Demo mode: nothing was sent. On your site, the lead below goes straight to your inbox or CRM, and the homeowner hears from you with a quote and an energy advisor referral.</span></div>
           <p class="rb-fine" id="rb-fine"></p>
         </div>
       </aside>

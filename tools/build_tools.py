@@ -19,9 +19,9 @@ TOOLS_URL = "https://tools.towntalk.ca"
 
 DEFAULTS = {
     "headline": "See what Ontario will pay you to insulate.",
-    "intro": "Answer a few questions about your home and the upgrades you're considering. "
-             "You'll get a rebate estimate in about two minutes.",
-    "button": "Get my free quote",
+    "intro": "Answer a few questions to see your estimated rebate. Then we'll quote the work and connect you with "
+             "an energy advisor, so your home gets assessed, upgraded and reassessed fast.",
+    "button": "Get my quote and advisor referral",
     "font": "Archivo",
     "headingFont": "",
     "headingCase": "none",

@@ -16,8 +16,7 @@ if dest.exists():
     sys.exit(f"tools/clients/{slug} already exists. Edit its client.json instead.")
 c = json.loads((HERE / "clients" / "example-insulation" / "client.json").read_text())
 c.update({"business": business, "domains": [], "platform": "", "phone": "", "leadKey": "", "privacyUrl": "", "ga4Id": "",
-          "thankYou": f"Thanks! Someone from {business} will be in touch within one business day."})
-c["intro"] = c["intro"].replace("our team", business)
+          "thankYou": f"Thanks! {business} will be in touch within one business day with your quote and an energy advisor referral."})
 dest.mkdir(parents=True)
 (dest / "client.json").write_text(json.dumps(c, indent=2, ensure_ascii=False) + "\n")
 print(f"""Created tools/clients/{slug}/client.json

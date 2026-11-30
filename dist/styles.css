@@ -357,6 +357,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .rb-intro { padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem) 0; display: grid; gap: 0.6rem; }
 .rb-intro h3 { font-size: clamp(1.75rem, 4vw, 2.5rem); max-width: 20ch; }
 .rb-intro p { color: var(--muted-light); }
+.rb-how-head { font-weight: 700; margin-top: 0.4rem; color: var(--char); }
+.rb-how { list-style: none; counter-reset: how; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.rb-how li { counter-increment: how; background: #fff; border: 1px solid var(--paper-2); padding: 0.75rem 0.9rem; font-size: 0.88rem; color: var(--muted-light); }
+.rb-how li::before { content: counter(how); font-family: var(--display); color: var(--ink); margin-right: 0.4rem; }
+.rb-how strong { color: var(--char); }
 .rb-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); }
 @media (min-width: 960px) { .rb-grid { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; } .rb-panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 5rem); } }
 .rb-grid > * { min-width: 0; }

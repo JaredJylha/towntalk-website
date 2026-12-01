@@ -25,6 +25,12 @@ PAGES = [
     ("privacy", "privacy.html", "Privacy"),
 ]
 NAV = ["technology", "advertising", "about", "contact"]
+SITE_URL = "https://towntalk.ca"
+
+
+def page_url(file):
+    # Cloudflare serves clean URLs (/about.html redirects to /about), so list those.
+    return SITE_URL + "/" if file == "index.html" else f"{SITE_URL}/{file[:-5]}"
 DESC = "Town Talk Marketing Solutions builds lead-generation tools for home improvement websites and gives independent advice on advertising: contract reviews, media plans and digital campaigns."
 
 # Contact form and estimator delivery: Web3Forms (https://web3forms.com) emails each submission to
@@ -746,6 +752,11 @@ def build_dist():
         shutil.copy(SRC / js, out / js)
     (out / "_redirects").write_text(REDIRECTS)
     (out / "_headers").write_text(SECURITY_HEADERS)
+    urls = "".join(f"  <url><loc>{page_url(file)}</loc></url>\n" for _, file, _ in PAGES)
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     for k, file, label in PAGES:
         title = "Town Talk Marketing Solutions" if k == "home" else f"{label} | Town Talk Marketing Solutions"
         scripts = "".join(f'<script src="{js}" defer></script>' for js in PAGE_SCRIPTS.get(k, []))
@@ -756,6 +767,7 @@ def build_dist():
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{DESC}">
+<link rel="canonical" href="{page_url(file)}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{DESC}">
 <meta property="og:image" content="assets/hero.jpg">

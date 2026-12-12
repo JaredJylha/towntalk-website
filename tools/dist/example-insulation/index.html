@@ -121,10 +121,22 @@ button, input { font: inherit; }
 .rb-how li::before { content: counter(how); display: inline-block; font-weight: 700; color: var(--tt-brand); margin-right: 0.4rem; }
 .rb-how strong { color: var(--tt-text); }
 
+/* Demo ribbon: only on the showcase pages at /demo/, never on a client's own tool */
+.tt-demo { background: #14211b; color: #f2f5f3; font-size: 0.9rem; }
+.tt-demo-in { max-width: 72rem; margin: 0 auto; padding: 0.8rem clamp(1rem, 3vw, 2rem); display: grid; gap: 0.5rem 1.5rem; grid-template-columns: 1fr auto; align-items: center; }
+.tt-demo p { margin: 0; }
+.tt-demo a { color: #fff; font-weight: 700; }
+.tt-demo-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.tt-demo-btn { background: #fff; color: #14211b; border: 0; border-radius: 6px; padding: 0.45rem 0.8rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.tt-demo-by { grid-column: 1 / -1; font-size: 0.75rem; opacity: 0.75; }
+@media (max-width: 700px) { .tt-demo-in { grid-template-columns: 1fr; } .tt-demo-actions { justify-content: flex-start; } }
+@media print { .tt-demo { display: none !important; } }
+
 </style>
 
 </head>
 <body>
+
 <main class="rb-page">
 <div class="rb" id="rebate-finder">
     <div class="rb-top">

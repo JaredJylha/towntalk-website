@@ -38,6 +38,7 @@ DEFAULTS = {
     "privacyUrl": "",
     "ga4Id": "",
     "salesMode": False,
+    "showcase": False,
 }
 COLOR_DEFAULTS = {"brand": "#1F1F1F", "brandText": "#FFFFFF", "background": "#F5F5F2", "surface": "#FFFFFF", "text": "#1F1F1F"}
 UPGRADES = {"attic", "walls", "basement", "crawl", "header", "slab", "windows", "air"}
@@ -126,7 +127,7 @@ def frame_ancestors(c):
     return " ".join(dict.fromkeys(hosts))
 
 
-def render(c, tpl, css_tpl, js, form_tpl, sales=False):
+def render(c, tpl, css_tpl, js, form_tpl, sales=False, demo="", logo_prefix=None):
     e = lambda s: html.escape(str(s), quote=True)
     rebates = merge(json.loads((HERE / "rebates" / f"{c['rebates']}.json").read_text()), c["rebateOverrides"])
     col = c["colors"]
@@ -145,7 +146,8 @@ def render(c, tpl, css_tpl, js, form_tpl, sales=False):
         "radius": "8px" if c["corners"] == "rounded" else "0",
     }
     css = re.sub(r"\{\{(\w+)\}\}", lambda m: css_vals[m.group(1)], css_tpl)
-    up = "../" if sales else ""  # the sales page lives one folder down, at /<slug>/sales/
+    # The sales page lives one folder down, at /<slug>/sales/. Demo pages get their own copy of the logo.
+    up = logo_prefix if logo_prefix is not None else ("../" if sales else "")
     logo_inner = (f'<img src="{up}logo{c["_logo"].suffix.lower()}" alt="{e(c["business"])}">' if c["_logo"]
                   else f'<span class="rb-logo-text">{e(c["business"])}</span>')
     logo = f'<div class="rb-logo">{logo_inner}</div>'
@@ -167,6 +169,7 @@ def render(c, tpl, css_tpl, js, form_tpl, sales=False):
         "checked": e(rebates.get("checked", "")), "css": css, "js": js,
         "config_json": json.dumps({"client": public, "rebates": rebates}).replace("</", "<\\/"),
     }
+    vals["demo_bar"] = demo
     form_vals = {"step_home": "2" if sales else "1", "step_upgrades": "3" if sales else "2",
                  "upgrades_title": "Upgrades in the quote" if sales else "Upgrades you're considering"}
     vals["form"] = re.sub(r"\{\{(\w+)\}\}", lambda m: form_vals[m.group(1)], form_tpl)
@@ -181,6 +184,45 @@ def render(c, tpl, css_tpl, js, form_tpl, sales=False):
             "deadline": e(rebates.get("deadline", "")),
         })
     return re.sub(r"\{\{(\w+)\}\}", lambda m: vals[m.group(1)], tpl)
+
+
+DEMO_PAGES = {
+    "rebate-calculator": ("For your website", "This is the rebate calculator homeowners use on <em>your</em> website, in your colours and logo. "
+                          "They see their rebate, then ask you for a quote, and the lead lands in your inbox.",
+                          "sales-quote", "See the sales team tool"),
+    "sales-quote": ("For your sales team", "This is the quote tool your reps use at the kitchen table. Enter the job and your price, "
+                    "and hand the homeowner a one-page PDF of their real cost after rebates.",
+                    "rebate-calculator", "See the website calculator"),
+}
+
+
+def demo_bar(page):
+    who, blurb, other, other_label = DEMO_PAGES[page]
+    fill = ('<button type="button" class="tt-demo-btn" id="rq-demo-fill">Fill in an example homeowner</button>'
+            if page == "sales-quote" else "")
+    return (f'<div class="tt-demo" role="note"><div class="tt-demo-in"><p><strong>Demo · {who}.</strong> {blurb} '
+            f'The business shown is a made-up example.</p><div class="tt-demo-actions">{fill}'
+            f'<a href="../{other}/">{other_label} &rarr;</a></div>'
+            f'<p class="tt-demo-by">Built by <a href="https://towntalk.ca" target="_blank" rel="noopener">Town Talk Marketing Solutions</a></p></div></div>')
+
+
+DEMO_INDEX = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebate tools demo | Town Talk Marketing Solutions</title><meta name="robots" content="noindex">
+<style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f6f3;color:#1c2420;line-height:1.5}
+main{max-width:56rem;margin:0 auto;padding:3rem 1.25rem}h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:0 0 .5rem}
+.g{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));margin-top:2rem}
+a.c{display:block;background:#fff;border:1px solid #d9ded9;border-radius:10px;padding:1.4rem;text-decoration:none;color:inherit}
+a.c:hover{border-color:#0b5a3c}.k{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0b5a3c}
+h2{margin:.3rem 0}.go{font-weight:700;color:#0b5a3c}</style></head><body><main>
+<h1>Two tools that turn Ontario rebates into insulation jobs</h1>
+<p>Both run on the same, up-to-date rebate data, in your brand. Try them as a homeowner and as a sales rep.</p>
+<div class="g">
+<a class="c" href="rebate-calculator/"><span class="k">For your website</span><h2>Homeowner rebate calculator</h2>
+<p>Homeowners see what Ontario will pay them, then ask you for a quote. More leads from the traffic you already have.</p><span class="go">Try the calculator &rarr;</span></a>
+<a class="c" href="sales-quote/"><span class="k">For your sales team</span><h2>"Your Real Cost" quote sheet</h2>
+<p>Reps enter the job and price and hand over a one-page PDF: your quote, less rebates, equals their real cost. More quotes closed.</p><span class="go">Try the sales tool &rarr;</span></a>
+</div><p style="margin-top:2rem;font-size:.85rem">Built by <a href="https://towntalk.ca">Town Talk Marketing Solutions</a>.</p></main></body></html>
+"""
 
 
 def install_text(c):
@@ -235,6 +277,18 @@ def main():
             # The rep's page: not for search engines, and never shown inside another site.
             headers += [f"/{c['slug']}/sales/*", "  X-Robots-Tag: noindex, nofollow", "  X-Frame-Options: DENY", ""]
         (HERE / "clients" / c["slug"] / "INSTALL.txt").write_text(install_text(c))
+    # Showcase links for prospects: /demo/ (both tools), /demo/rebate-calculator/, /demo/sales-quote/
+    showcase = next((c for c in clients if c["showcase"]), None)
+    if showcase:
+        demo = DIST / "demo"
+        for page, (t, css, script, sales) in {"rebate-calculator": (tpl, css_tpl, js, False),
+                                               "sales-quote": (sales_tpl, sales_css, sales_js, True)}.items():
+            (demo / page).mkdir(parents=True)
+            (demo / page / "index.html").write_text(render(showcase, t, css, script, form_tpl, sales=sales, demo=demo_bar(page), logo_prefix=""))
+            if showcase["_logo"]:
+                shutil.copy(showcase["_logo"], demo / page / ("logo" + showcase["_logo"].suffix.lower()))
+        (demo / "index.html").write_text(DEMO_INDEX)
+        headers += ["/demo/sales-quote/*", "  X-Frame-Options: DENY", ""]
     (DIST / "_headers").write_text("\n".join(headers))
     (DIST / "index.html").write_text('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
                                      '<title>Town Talk tools</title><p>Tools by <a href="https://towntalk.ca">Town Talk Marketing Solutions</a>.</p>')
@@ -245,6 +299,8 @@ def main():
     for c in clients:
         if c["salesMode"]:
             print(f"Sales mode for {c['slug']}: {TOOLS_URL}/{c['slug']}/sales/  (private link for the client's reps)")
+    if showcase:
+        print(f"Showcase demos ({showcase['slug']}): {TOOLS_URL}/demo/  {TOOLS_URL}/demo/rebate-calculator/  {TOOLS_URL}/demo/sales-quote/")
     print("Install code for each client is in tools/clients/<slug>/INSTALL.txt")
 
 

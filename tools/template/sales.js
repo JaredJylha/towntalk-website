@@ -115,6 +115,23 @@
   });
   window.addEventListener('afterprint', function () { document.title = baseTitle; });
 
+  // Demo page only: one tap fills in a realistic example so prospects see a finished sheet.
+  if ($('rq-demo-fill')) $('rq-demo-fill').addEventListener('click', function () {
+    var form = root.querySelector('form.rb-main');
+    form.reset();
+    var set = { 'rq-name': 'Pat and Sam Morgan', 'rq-address': '42 Maple Street', 'rq-city': 'Barrie', 'rb-postal': 'L4N 2B7',
+      'rq-price': '9,850', 'rq-number': 'Q-1042', 'rq-rep': 'Chris Lee', 'rq-note': 'Price includes removing the old insulation and sealing the attic hatch.' };
+    Object.keys(set).forEach(function (id) { $(id).value = set[id]; });
+    var v = new Date(); v.setDate(v.getDate() + 30); $('rq-valid').value = v.toISOString().slice(0, 10);
+    ['attic', 'walls', 'basement'].forEach(function (k) {
+      var u = root.querySelector('.rb-upg[data-upg="' + k + '"]');
+      if (u) { u.querySelector('.rb-upg-head input').checked = true; u.classList.add('open'); }
+    });
+    $('rb-atticLevelQ').style.display = '';
+    form.dispatchEvent(new Event('change'));
+    $('rq-sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   // rebate-finder.js ran its first estimate before this file loaded, so ask for a fresh one.
   root.querySelector('form.rb-main').dispatchEvent(new Event('change'));
 

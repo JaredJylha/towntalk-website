@@ -13,3 +13,6 @@
 /example-insulation/sales/*
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
+
+/demo/sales-quote/*
+  X-Frame-Options: DENY

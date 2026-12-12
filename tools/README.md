@@ -44,6 +44,7 @@ about weak colour contrast, a missing logo or a missing lead key.
 | `corners` | `square` or `rounded` |
 | `headline`, `intro`, `button`, `thankYou` | The words on the tool |
 | `leadKey` | Web3Forms access key created with the client's lead inbox. Empty = preview mode, nothing sent |
+| `showcase` | `true` on one example client builds the `/demo/` pages from it. Leave `false` for real clients |
 | `salesMode` | `true` adds the rep's quote page at `/<slug>/sales/` (see Sales mode below). Default `false` |
 | `leadSubject` | Start of the lead email subject line |
 | `privacyUrl` | Link to the client's privacy policy, shown beside the consent box |
@@ -78,6 +79,17 @@ The browser's print window makes a one-page, client-branded sheet:
   It shows no private data, so that's fine for now; put it behind Cloudflare Access if a client wants a login.
 - Files: `template/sales.html`, `sales.css`, `sales.js`. The homeowner questions are shared with the main tool
   through `template/form.html`, so a change there updates both pages.
+
+## Showcase demos for prospects
+
+The client with `"showcase": true` (the made-up example, `example-insulation`) is also built as
+two standalone demo pages with a dark "Demo" ribbon explaining who each tool is for:
+
+- `https://tools.towntalk.ca/demo/` both tools side by side
+- `https://tools.towntalk.ca/demo/rebate-calculator/` the homeowner lead magnet for the client's website
+- `https://tools.towntalk.ca/demo/sales-quote/` the sales team's quote sheet, with a "Fill in an example homeowner" button
+
+The ribbon never appears on a client's own pages. `/example-insulation/` keeps working for links already sent.
 
 ## One-time Cloudflare setup
 

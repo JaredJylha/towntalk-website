@@ -120,6 +120,17 @@ button, input { font: inherit; }
 .rb-how li::before { content: counter(how); display: inline-block; font-weight: 700; color: var(--tt-brand); margin-right: 0.4rem; }
 .rb-how strong { color: var(--tt-text); }
 
+/* Demo ribbon: only on the showcase pages at /demo/, never on a client's own tool */
+.tt-demo { background: #14211b; color: #f2f5f3; font-size: 0.9rem; }
+.tt-demo-in { max-width: 72rem; margin: 0 auto; padding: 0.8rem clamp(1rem, 3vw, 2rem); display: grid; gap: 0.5rem 1.5rem; grid-template-columns: 1fr auto; align-items: center; }
+.tt-demo p { margin: 0; }
+.tt-demo a { color: #fff; font-weight: 700; }
+.tt-demo-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.tt-demo-btn { background: #fff; color: #14211b; border: 0; border-radius: 6px; padding: 0.45rem 0.8rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.tt-demo-by { grid-column: 1 / -1; font-size: 0.75rem; opacity: 0.75; }
+@media (max-width: 700px) { .tt-demo-in { grid-template-columns: 1fr; } .tt-demo-actions { justify-content: flex-start; } }
+@media print { .tt-demo { display: none !important; } }
+
 /* Sales mode additions. Loaded after rebate-finder.css, so it uses the same client colour variables. */
 .rq-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tt-muted); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); padding: 0.3rem 0.6rem; }
 .rq-field { margin-bottom: 0.9rem; }
@@ -204,6 +215,7 @@ textarea.rb-input { resize: vertical; }
 </style>
 </head>
 <body class="rq-body">
+
 <main class="rb-page rq-app">
 <div class="rb" id="rebate-finder">
     <div class="rb-top">
@@ -682,6 +694,23 @@ textarea.rb-input { resize: vertical; }
     window.print();
   });
   window.addEventListener('afterprint', function () { document.title = baseTitle; });
+
+  // Demo page only: one tap fills in a realistic example so prospects see a finished sheet.
+  if ($('rq-demo-fill')) $('rq-demo-fill').addEventListener('click', function () {
+    var form = root.querySelector('form.rb-main');
+    form.reset();
+    var set = { 'rq-name': 'Pat and Sam Morgan', 'rq-address': '42 Maple Street', 'rq-city': 'Barrie', 'rb-postal': 'L4N 2B7',
+      'rq-price': '9,850', 'rq-number': 'Q-1042', 'rq-rep': 'Chris Lee', 'rq-note': 'Price includes removing the old insulation and sealing the attic hatch.' };
+    Object.keys(set).forEach(function (id) { $(id).value = set[id]; });
+    var v = new Date(); v.setDate(v.getDate() + 30); $('rq-valid').value = v.toISOString().slice(0, 10);
+    ['attic', 'walls', 'basement'].forEach(function (k) {
+      var u = root.querySelector('.rb-upg[data-upg="' + k + '"]');
+      if (u) { u.querySelector('.rb-upg-head input').checked = true; u.classList.add('open'); }
+    });
+    $('rb-atticLevelQ').style.display = '';
+    form.dispatchEvent(new Event('change'));
+    $('rq-sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   // rebate-finder.js ran its first estimate before this file loaded, so ask for a fresh one.
   root.querySelector('form.rb-main').dispatchEvent(new Event('change'));

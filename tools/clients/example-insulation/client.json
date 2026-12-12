@@ -34,5 +34,6 @@
     "slab",
     "air"
   ],
-  "salesMode": true
+  "salesMode": true,
+  "showcase": true
 }

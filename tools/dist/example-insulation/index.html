@@ -121,10 +121,22 @@ button, input { font: inherit; }
 .rb-how li::before { content: counter(how); display: inline-block; font-weight: 700; color: var(--tt-brand); margin-right: 0.4rem; }
 .rb-how strong { color: var(--tt-text); }
 
+/* Demo ribbon: only on the showcase pages at /demo/, never on a client's own tool */
+.tt-demo { background: #14211b; color: #f2f5f3; font-size: 0.9rem; }
+.tt-demo-in { max-width: 72rem; margin: 0 auto; padding: 0.8rem clamp(1rem, 3vw, 2rem); display: grid; gap: 0.5rem 1.5rem; grid-template-columns: 1fr auto; align-items: center; }
+.tt-demo p { margin: 0; }
+.tt-demo a { color: #fff; font-weight: 700; }
+.tt-demo-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.tt-demo-btn { background: #fff; color: #14211b; border: 0; border-radius: 6px; padding: 0.45rem 0.8rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.tt-demo-by { grid-column: 1 / -1; font-size: 0.75rem; opacity: 0.75; }
+@media (max-width: 700px) { .tt-demo-in { grid-template-columns: 1fr; } .tt-demo-actions { justify-content: flex-start; } }
+@media print { .tt-demo { display: none !important; } }
+
 </style>
 
 </head>
 <body>
+
 <main class="rb-page">
 <div class="rb" id="rebate-finder">
     <div class="rb-top">
@@ -188,6 +200,7 @@ button, input { font: inherit; }
             
           </div>
         </section>
+
       </form>
       <aside class="rb-panel" aria-live="polite">
         <div class="rb-house" aria-hidden="true">
@@ -238,7 +251,7 @@ button, input { font: inherit; }
   <p class="rb-disclaimer">Rebate amounts are estimates based on publicly posted Home Renovation Savings program details as of November 2026. They aren't a guarantee of funding. Program rules and amounts can change or end without notice, and the program makes all final eligibility and payment decisions. Northshore Insulation (example) isn't affiliated with Enbridge Gas, Save on Energy or the Government of Ontario.</p>
 
 </main>
-<script type="application/json" id="tt-config">{"client": {"slug": "example-insulation", "business": "Northshore Insulation (example)", "phone": "705-555-0123", "leadKey": "", "leadSubject": "New rebate quote request", "thankYou": "Thanks! Northshore Insulation will call you within one business day with your quote and an energy advisor referral.", "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]}, "rebates": {"program": "Home Renovation Savings program", "programUrl": "https://homerenovationsavings.ca", "checked": "November 2026", "deadline": "March 31, 2027", "standaloneAttic": {"r12": 1250, "r25": 1000, "r35": 800, "cathedral": 750, "pctOfCost": 0.5}, "bundleAttic": {"r12": 1500, "r25": 1200, "r35": 900, "cathedral": 780}, "walls": {"low": 1200, "mid": 2100, "high": 3600}, "basement": {"mid": 900, "high": 1500}, "crawl": {"wallMid": 600, "wallHigh": 1200, "ceiling": 1200}, "header": 300, "slab": 500, "window": 100, "air": 200, "thirdBonus": 0, "assessment": 600, "assessmentCost": 600, "caps": {"gas": 5000, "other": 10000}, "_assessmentCost": "Price of both energy assessments before tax, confirmed by Jared Nov 30, 2026", "_sources": ["Assessment stream Terms and Conditions (version Nov 2025) s.7(d): caps of $5,000 gas / $10,000 other include the $600 assessment rebate. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Terms-and-Conditions.pdf", "Additional Program Eligibility Requirements (version Nov 2025) s.5e basement walls R-10 to R-22 $900, over R-22 $1,500; s.5f crawl walls $600/$1,200, crawl ceiling over R-24 $1,200. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Additional-Program-Eligibility-Requirements.pdf", "No bonus for three or more upgrades appears in either document, so thirdBonus is 0. Checked Nov 30, 2026.", "Extension to March 31, 2027 per contractor sources citing an Enbridge contractor notice of Oct 27, 2026 (https://www.gni.ca/blog/home-renovation-savings-program-extended-into-2027); not yet in the official documents."]}}</script>
+<script type="application/json" id="tt-config">{"client": {"slug": "example-insulation", "business": "Northshore Insulation (example)", "phone": "705-555-0123", "leadKey": "", "leadSubject": "New rebate quote request", "thankYou": "Thanks! Northshore Insulation will call you within one business day with your quote and an energy advisor referral.", "upgrades": ["attic", "walls", "basement", "crawl", "header", "slab", "air"]}, "rebates": {"program": "Home Renovation Savings program", "programUrl": "https://homerenovationsavings.ca", "checked": "November 2026", "deadline": "March 31, 2027", "standaloneAttic": {"r12": 1250, "r25": 1000, "r35": 800, "cathedral": 750, "pctOfCost": 0.5}, "bundleAttic": {"r12": 1500, "r25": 1200, "r35": 900, "cathedral": 780}, "walls": {"low": 1200, "mid": 2100, "high": 3600}, "basement": {"mid": 900, "high": 1500}, "crawl": {"wallMid": 600, "wallHigh": 1200, "ceiling": 1200}, "header": 300, "slab": 500, "window": 100, "air": 200, "thirdBonus": 0, "assessment": 600, "assessmentCost": 600, "hst": 0.13, "caps": {"gas": 5000, "other": 10000}, "_assessmentCost": "Price of both energy assessments before tax, confirmed by Jared Nov 30, 2026", "_sources": ["Assessment stream Terms and Conditions (version Nov 2025) s.7(d): caps of $5,000 gas / $10,000 other include the $600 assessment rebate. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Terms-and-Conditions.pdf", "Additional Program Eligibility Requirements (version Nov 2025) s.5e basement walls R-10 to R-22 $900, over R-22 $1,500; s.5f crawl walls $600/$1,200, crawl ceiling over R-24 $1,200. https://www.homerenovationsavings.ca/-/media/home-renovation-savings/pdf/HRSP-Assessment-Additional-Program-Eligibility-Requirements.pdf", "No bonus for three or more upgrades appears in either document, so thirdBonus is 0. Checked Nov 30, 2026.", "Extension to March 31, 2027 per contractor sources citing an Enbridge contractor notice of Oct 27, 2026 (https://www.gni.ca/blog/home-renovation-savings-program-extended-into-2027); not yet in the official documents."]}}</script>
 <script>
 /* Rebate finder, white-label version. Built from src/rebate-finder.js (the towntalk.ca demo).
    Reads everything client-specific from the #tt-config JSON that build_tools.py writes into the page:
@@ -279,10 +292,12 @@ button, input { font: inherit; }
     '. Final rebates are confirmed by the program after your Energy Advisor’s follow-up assessment. The program runs to ' +
     P.deadline + ' and can end early. Work must not start before your first assessment.';
 
-  var estimate = { total: 0, lines: [], path: '' };
+  var estimate = { total: 0, lines: [], path: '', kind: 'none' };
+  var kind = 'none'; // what the last calc() found: none, blocked, attic (attic-only path) or bundle
 
   function calc() {
     var sel = selected(), notes = [], lines = [], total = 0, path = '';
+    kind = 'none';
     var postal = $('#rb-postal').value.trim().toUpperCase();
     if (postal && !/^[KLMNP]/.test(postal)) return stop('This program is for Ontario homes. Check your postal code.');
     if (val('own') === 'renter') return stop('Rebates go to the property owner. Ask your landlord, who can apply for a rental home.');
@@ -306,6 +321,7 @@ button, input { font: inherit; }
       notes.push('The attic-only rebate also can’t be more than half the project cost. Your quote will confirm the final amount.');
       lines.push(['Attic insulation', amt]);
       var bundleAmt = (atticType === 'cathedral' ? P.bundleAttic.cathedral : P.bundleAttic[atticNow]) + P.assessment;
+      kind = 'attic';
       notes.push('Adding a second upgrade, with before-and-after energy assessments, would raise the attic portion to about ' + money(bundleAmt) + ' including the ' + money(P.assessment) + ' assessment rebate.');
       return render(amt, lines, 'Attic-only path: no energy assessment needed.', notes);
     }
@@ -339,12 +355,13 @@ button, input { font: inherit; }
     lines.push(['Energy assessment rebate', P.assessment]);
     notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
     total = measures + bonus + P.assessment;
+    kind = 'bundle';
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
     if (count === 2 && P.thirdBonus) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
     return render(total, lines, path, notes);
   }
 
-  function stop(msg) { render(0, [], 'Not eligible as entered.', [msg], true); }
+  function stop(msg) { kind = 'blocked'; render(0, [], 'Not eligible as entered.', [msg], true); }
 
   function render(total, lines, path, notes, blocked) {
     $('#rb-total').textContent = money(total);
@@ -353,7 +370,7 @@ button, input { font: inherit; }
       return '<li><span>' + l[0] + '</span><span>' + (l[1] < 0 ? '−' + money(-l[1]) : money(l[1])) + '</span></li>';
     }).join('');
     $('#rb-notes').innerHTML = notes.map(function (n) { return '<p class="rb-note' + (blocked ? ' rb-stop' : '') + '">' + n + '</p>'; }).join('');
-    $('#rb-quoteBtn').disabled = total <= 0;
+    if ($('#rb-quoteBtn')) $('#rb-quoteBtn').disabled = total <= 0;
     var sel = blocked ? [] : selected();
     $$('.rb-zone').forEach(function (z) {
       var k = z.getAttribute('data-z');
@@ -361,7 +378,12 @@ button, input { font: inherit; }
         (k === 'header' && has(sel, 'crawl') && val('crawl') === 'ceiling');
       z.classList.toggle('on', on);
     });
-    estimate = { total: total, lines: lines, path: path };
+    estimate = { total: total, lines: lines, path: path, kind: kind, notes: notes };
+    // Sales mode (sales.js) listens for this to rebuild the "Your Real Cost" sheet.
+    root.dispatchEvent(new CustomEvent('tt:estimate', { detail: {
+      estimate: estimate, upgrades: sel.map(function (k) { return LABEL[k]; }),
+      postal: $('#rb-postal').value.trim().toUpperCase(), home: HOME[val('htype')], heat: HEAT[val('heat')],
+      gas: val('heat') === 'gas', blocked: !!blocked } }));
   }
 
   $$('.rb-upg-head input').forEach(function (cb) {
@@ -374,59 +396,63 @@ button, input { font: inherit; }
   main.addEventListener('input', calc);
   main.addEventListener('change', calc);
 
-  $('#rb-quoteBtn').addEventListener('click', function () {
-    $('#rb-lead').hidden = false; $('#rb-quoteBtn').hidden = true; $('#rb-lname').focus();
-  });
+  // Sales mode has no lead form: the rep makes a PDF instead (see sales.js).
+  if ($('#rb-lead')) {
+    $('#rb-quoteBtn').addEventListener('click', function () {
+      $('#rb-lead').hidden = false; $('#rb-quoteBtn').hidden = true; $('#rb-lname').focus();
+    });
 
-  function tell(msg) { if (framed) try { window.parent.postMessage(Object.assign({ tt: 1, slug: C.slug }, msg), '*'); } catch (e) {} }
+    function tell(msg) { if (framed) try { window.parent.postMessage(Object.assign({ tt: 1, slug: C.slug }, msg), '*'); } catch (e) {} }
 
-  function done(rows, sent) {
-    $('#rb-lead').hidden = true; $('#rb-sent').hidden = false;
-    $('#rb-sentMsg').textContent = sent ? (C.thankYou || (C.business + ' will be in touch shortly.'))
-      : 'Preview mode: nothing was sent. Once a lead key is set, this goes straight to ' + C.business + '.';
-    if (!sent) {
-      var lead = root.querySelector('.rf-lead');
-      lead.querySelector('tbody').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
-      lead.hidden = false;
+    function done(rows, sent) {
+      $('#rb-lead').hidden = true; $('#rb-sent').hidden = false;
+      $('#rb-sentMsg').textContent = sent ? (C.thankYou || (C.business + ' will be in touch shortly.'))
+        : 'Preview mode: nothing was sent. Once a lead key is set, this goes straight to ' + C.business + '.';
+      if (!sent) {
+        var lead = root.querySelector('.rf-lead');
+        lead.querySelector('tbody').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+        lead.hidden = false;
+      }
+      var ev = { estimate: Math.round(estimate.total), upgrades: selected().length };
+      tell({ type: 'lead', detail: ev });
+      if (!framed && window.gtag) window.gtag('event', 'rebate_lead', { value: ev.estimate, currency: 'CAD' });
     }
-    var ev = { estimate: Math.round(estimate.total), upgrades: selected().length };
-    tell({ type: 'lead', detail: ev });
-    if (!framed && window.gtag) window.gtag('event', 'rebate_lead', { value: ev.estimate, currency: 'CAD' });
-  }
 
-  $('#rb-lead').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var err = $('#rb-leadErr');
-    var name = $('#rb-lname').value.trim(), email = $('#rb-lemail').value.trim();
-    if (!name || !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Enter your name and a valid email.'; err.hidden = false; return; }
-    if (!$('#rb-lconsent').checked) { err.textContent = 'Check the consent box so we can contact you.'; err.hidden = false; return; }
-    err.hidden = true;
-    var rows = [
-      ['Name', name], ['Email', email], ['Phone', $('#rb-lphone').value.trim() || '—'],
-      ['Postal code', $('#rb-postal').value.trim().toUpperCase() || '—'],
-      ['Home', HOME[val('htype')]], ['Owner', val('own') === 'landlord' ? 'Landlord (rental)' : 'Lives in the home'],
-      ['Heating', HEAT[val('heat')]],
-      ['Upgrades', selected().map(function (k) { return LABEL[k]; }).join(', ')],
-      ['Estimated rebate', money(estimate.total)], ['Path', estimate.path],
-      ['Breakdown', estimate.lines.map(function (l) { return l[0] + ': ' + money(l[1]); }).join('; ')],
-      ['Consent', 'Agreed to be contacted by ' + C.business + ' about this quote']
-    ];
-    if (!C.leadKey) return done(rows, false);
-    if ($('#rb-botcheck').checked) return done(rows, true); // bots tick the hidden box; drop silently
-    var btn = $('#rb-submit'); btn.disabled = true; btn.textContent = 'Sending…';
-    var body = { access_key: C.leadKey, subject: (C.leadSubject || 'New rebate quote request') + ': ' + name + ', ' + money(estimate.total),
-      from_name: C.business + ' rebate calculator', replyto: email, botcheck: '',
-      'Next step': 'New rebate lead. The homeowner wants a quote and an energy advisor referral. Please send both within 1 business day.' };
-    rows.forEach(function (r) { body[r[0]] = r[1]; });
-    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j.success) throw new Error(j.message || 'failed'); done(rows, true); })
-      .catch(function () {
-        btn.disabled = false; btn.textContent = 'Request my quote';
-        err.textContent = 'Sorry, that didn’t go through. Please try again' + (C.phone ? ' or call ' + C.phone : '') + '.';
-        err.hidden = false;
-      });
-  });
+    $('#rb-lead').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('#rb-leadErr');
+      var name = $('#rb-lname').value.trim(), email = $('#rb-lemail').value.trim();
+      if (!name || !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Enter your name and a valid email.'; err.hidden = false; return; }
+      if (!$('#rb-lconsent').checked) { err.textContent = 'Check the consent box so we can contact you.'; err.hidden = false; return; }
+      err.hidden = true;
+      var rows = [
+        ['Name', name], ['Email', email], ['Phone', $('#rb-lphone').value.trim() || '—'],
+        ['Postal code', $('#rb-postal').value.trim().toUpperCase() || '—'],
+        ['Home', HOME[val('htype')]], ['Owner', val('own') === 'landlord' ? 'Landlord (rental)' : 'Lives in the home'],
+        ['Heating', HEAT[val('heat')]],
+        ['Upgrades', selected().map(function (k) { return LABEL[k]; }).join(', ')],
+        ['Estimated rebate', money(estimate.total)], ['Path', estimate.path],
+        ['Breakdown', estimate.lines.map(function (l) { return l[0] + ': ' + money(l[1]); }).join('; ')],
+        ['Consent', 'Agreed to be contacted by ' + C.business + ' about this quote']
+      ];
+      if (!C.leadKey) return done(rows, false);
+      if ($('#rb-botcheck').checked) return done(rows, true); // bots tick the hidden box; drop silently
+      var btn = $('#rb-submit'); btn.disabled = true; btn.textContent = 'Sending…';
+      var body = { access_key: C.leadKey, subject: (C.leadSubject || 'New rebate quote request') + ': ' + name + ', ' + money(estimate.total),
+        from_name: C.business + ' rebate calculator', replyto: email, botcheck: '',
+        'Next step': 'New rebate lead. The homeowner wants a quote and an energy advisor referral. Please send both within 1 business day.' };
+      rows.forEach(function (r) { body[r[0]] = r[1]; });
+      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j.success) throw new Error(j.message || 'failed'); done(rows, true); })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Request my quote';
+          err.textContent = 'Sorry, that didn’t go through. Please try again' + (C.phone ? ' or call ' + C.phone : '') + '.';
+          err.hidden = false;
+        });
+    });
+
+  }
 
   // Keep the embedding page's iframe the same height as this page.
   var lastH = 0;

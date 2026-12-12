@@ -14,6 +14,7 @@
 {{ga4}}
 </head>
 <body>
+{{demo_bar}}
 <main class="rb-page">
 <div class="rb" id="rebate-finder">
     <div class="rb-top">
@@ -33,50 +34,7 @@
     </div>
     <div class="rb-grid">
       <form class="rb-main" onsubmit="return false">
-        <section class="rb-step">
-          <h2><span>1</span> Your home</h2>
-          <p class="rb-hint">The program has a few basic eligibility rules.</p>
-          <div class="rb-q"><span class="rb-label">Postal code</span><input type="text" id="rb-postal" class="rb-input rb-small" maxlength="7" placeholder="L0K 1A0" autocomplete="postal-code"></div>
-          <div class="rb-q"><span class="rb-label">Do you own the home?</span><div class="opts"><label class="opt"><input type="radio" name="rb-own" value="owner" checked><span>Yes, I live here</span></label><label class="opt"><input type="radio" name="rb-own" value="landlord"><span>Yes, it's a rental I own</span></label><label class="opt"><input type="radio" name="rb-own" value="renter"><span>No, I rent</span></label></div></div>
-          <div class="rb-q"><span class="rb-label">Type of home</span><div class="opts"><label class="opt"><input type="radio" name="rb-htype" value="detached" checked><span>Detached</span></label><label class="opt"><input type="radio" name="rb-htype" value="semi"><span>Semi-detached</span></label><label class="opt"><input type="radio" name="rb-htype" value="row"><span>Row or townhouse</span></label><label class="opt"><input type="radio" name="rb-htype" value="mobile"><span>Mobile home on foundation</span></label><label class="opt"><input type="radio" name="rb-htype" value="stacked"><span>Stacked townhouse or condo</span></label></div></div>
-          <div class="rb-q"><span class="rb-label">How is it mainly heated?</span><div class="opts"><label class="opt"><input type="radio" name="rb-heat" value="gas" checked><span>Natural gas (Enbridge)</span></label><label class="opt"><input type="radio" name="rb-heat" value="gas-other"><span>Natural gas (other utility)</span></label><label class="opt"><input type="radio" name="rb-heat" value="electric"><span>Electricity</span></label><label class="opt"><input type="radio" name="rb-heat" value="oil"><span>Oil</span></label><label class="opt"><input type="radio" name="rb-heat" value="propane"><span>Propane</span></label><label class="opt"><input type="radio" name="rb-heat" value="wood"><span>Wood</span></label></div></div>
-        </section>
-        <section class="rb-step">
-          <h2><span>2</span> Upgrades you're considering</h2>
-          <p class="rb-hint">Pick everything you might do. Two or more upgrades usually unlock a bigger rebate.</p>
-          <div class="rb-upg" data-upg="attic">
-            <label class="rb-upg-head"><input type="checkbox" value="attic"><span><strong>Attic insulation</strong><em>Top up the attic floor to R-50 or higher</em></span></label>
-            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Roof style</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticType" value="standard" checked><span>Standard attic</span></label><label class="opt"><input type="radio" name="rb-atticType" value="cathedral"><span>Cathedral ceiling or flat roof</span></label></div></div><div class="rb-q" id="rb-atticLevelQ"><span class="rb-label">How much insulation is there now?</span><div class="opts"><label class="opt"><input type="radio" name="rb-atticNow" value="r12" checked><span>Little or none (R-12 or less, under 4&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r25"><span>Some (R-12 to R-25, 4&ndash;8&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="r35"><span>Moderate (R-25 to R-35, 8&ndash;11&quot;)</span></label><label class="opt"><input type="radio" name="rb-atticNow" value="full"><span>Plenty (over R-35)</span></label></div></div></div>
-          </div>
-          <div class="rb-upg" data-upg="walls">
-            <label class="rb-upg-head"><input type="checkbox" value="walls"><span><strong>Exterior wall insulation</strong><em>Blown-in or exterior board, covering all exterior walls</em></span></label>
-            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Insulation value added</span><div class="opts"><label class="opt"><input type="radio" name="rb-walls" value="low" checked><span>R-7.5 to R-12</span></label><label class="opt"><input type="radio" name="rb-walls" value="mid"><span>R-12 to R-20</span></label><label class="opt"><input type="radio" name="rb-walls" value="high"><span>Over R-20</span></label></div></div></div>
-          </div>
-          <div class="rb-upg" data-upg="basement">
-            <label class="rb-upg-head"><input type="checkbox" value="basement"><span><strong>Basement walls</strong><em>Insulating the full basement wall area</em></span></label>
-            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Insulation value added</span><div class="opts"><label class="opt"><input type="radio" name="rb-basement" value="mid" checked><span>R-10 to R-22</span></label><label class="opt"><input type="radio" name="rb-basement" value="high"><span>Over R-22</span></label></div></div></div>
-          </div>
-          <div class="rb-upg" data-upg="crawl">
-            <label class="rb-upg-head"><input type="checkbox" value="crawl"><span><strong>Crawl space</strong><em>Insulating the crawl space walls or ceiling</em></span></label>
-            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">What's being insulated</span><div class="opts"><label class="opt"><input type="radio" name="rb-crawl" value="wallMid" checked><span>Walls, R-10 to R-22</span></label><label class="opt"><input type="radio" name="rb-crawl" value="wallHigh"><span>Walls, over R-22</span></label><label class="opt"><input type="radio" name="rb-crawl" value="ceiling"><span>Ceiling, over R-24</span></label></div></div></div>
-          </div>
-          <div class="rb-upg" data-upg="header">
-            <label class="rb-upg-head"><input type="checkbox" value="header"><span><strong>Rim joists / foundation header</strong><em>Only counts alongside basement or crawl space wall work</em></span></label>
-            
-          </div>
-          <div class="rb-upg" data-upg="slab">
-            <label class="rb-upg-head"><input type="checkbox" value="slab"><span><strong>Basement floor slab</strong><em>Insulating at least half the slab</em></span></label>
-            
-          </div>
-          <div class="rb-upg" data-upg="windows">
-            <label class="rb-upg-head"><input type="checkbox" value="windows"><span><strong>ENERGY STAR windows and doors</strong><em>Full-frame replacements, $100 per opening</em></span></label>
-            <div class="rb-upg-body"><div class="rb-q"><span class="rb-label">Number of openings</span><input type="number" id="rb-windowCount" class="rb-input rb-small" min="1" max="60" value="8"></div></div>
-          </div>
-          <div class="rb-upg" data-upg="air">
-            <label class="rb-upg-head"><input type="checkbox" value="air"><span><strong>Air sealing</strong><em>Paid if your home meets the airtightness target after the work</em></span></label>
-            
-          </div>
-        </section>
+{{form}}
       </form>
       <aside class="rb-panel" aria-live="polite">
         <div class="rb-house" aria-hidden="true">

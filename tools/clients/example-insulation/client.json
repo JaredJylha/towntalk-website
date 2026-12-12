@@ -33,5 +33,7 @@
     "header",
     "slab",
     "air"
-  ]
+  ],
+  "salesMode": true,
+  "showcase": true
 }

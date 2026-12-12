@@ -4,7 +4,7 @@
   tools/clients/<slug>/client.json   one file per client: brand, contact, lead key, rebate set
   tools/clients/<slug>/logo.*        the client's logo (svg, png, jpg or webp)
   tools/rebates/<name>.json          shared rebate amounts, used by every client that names them
-  tools/template/                    the tool itself (page, styles, script)
+  tools/template/                    the tool itself (page, styles, script), plus sales mode (sales.*)
   tools/embed.js                     the loader client websites paste in
 
 Run from the repo root:  python3 tools/build_tools.py
@@ -37,6 +37,7 @@ DEFAULTS = {
     "thankYou": "",
     "privacyUrl": "",
     "ga4Id": "",
+    "salesMode": False,
 }
 COLOR_DEFAULTS = {"brand": "#1F1F1F", "brandText": "#FFFFFF", "background": "#F5F5F2", "surface": "#FFFFFF", "text": "#1F1F1F"}
 UPGRADES = {"attic", "walls", "basement", "crawl", "header", "slab", "windows", "air"}
@@ -125,7 +126,7 @@ def frame_ancestors(c):
     return " ".join(dict.fromkeys(hosts))
 
 
-def render(c, tpl, css_tpl, js):
+def render(c, tpl, css_tpl, js, form_tpl, sales=False):
     e = lambda s: html.escape(str(s), quote=True)
     rebates = merge(json.loads((HERE / "rebates" / f"{c['rebates']}.json").read_text()), c["rebateOverrides"])
     col = c["colors"]
@@ -144,8 +145,10 @@ def render(c, tpl, css_tpl, js):
         "radius": "8px" if c["corners"] == "rounded" else "0",
     }
     css = re.sub(r"\{\{(\w+)\}\}", lambda m: css_vals[m.group(1)], css_tpl)
-    logo = (f'<div class="rb-logo"><img src="logo{c["_logo"].suffix.lower()}" alt="{e(c["business"])}"></div>' if c["_logo"]
-            else f'<div class="rb-logo"><span class="rb-logo-text">{e(c["business"])}</span></div>')
+    up = "../" if sales else ""  # the sales page lives one folder down, at /<slug>/sales/
+    logo_inner = (f'<img src="{up}logo{c["_logo"].suffix.lower()}" alt="{e(c["business"])}">' if c["_logo"]
+                  else f'<span class="rb-logo-text">{e(c["business"])}</span>')
+    logo = f'<div class="rb-logo">{logo_inner}</div>'
     tel = re.sub(r"[^0-9+]", "", c["phone"])
     phone = f'<a class="rb-phone" href="tel:{tel}">{e(c["phone"])}</a>' if c["phone"] else ""
     privacy = f' <a href="{e(c["privacyUrl"])}" target="_blank" rel="noopener">Privacy policy</a>' if c["privacyUrl"] else ""
@@ -164,6 +167,19 @@ def render(c, tpl, css_tpl, js):
         "checked": e(rebates.get("checked", "")), "css": css, "js": js,
         "config_json": json.dumps({"client": public, "rebates": rebates}).replace("</", "<\\/"),
     }
+    form_vals = {"step_home": "2" if sales else "1", "step_upgrades": "3" if sales else "2",
+                 "upgrades_title": "Upgrades in the quote" if sales else "Upgrades you're considering"}
+    vals["form"] = re.sub(r"\{\{(\w+)\}\}", lambda m: form_vals[m.group(1)], form_tpl)
+    if sales:
+        site = re.sub(r"^https?://", "", c["domains"][0]).strip("/") if c["domains"] else ""
+        vals.update({
+            "title": e(f'Sales mode: Your Real Cost sheet | {c["business"]}'),
+            "sheet_logo": logo_inner,
+            "contact": " · ".join(e(x) for x in (c["business"], c["phone"], site) if x),
+            "phone_suffix": f" at {e(c['phone'])}" if c["phone"] else "",
+            "assessment_fee": e(f'${rebates.get("assessmentCost", 600):,} + HST'),
+            "deadline": e(rebates.get("deadline", "")),
+        })
     return re.sub(r"\{\{(\w+)\}\}", lambda m: vals[m.group(1)], tpl)
 
 
@@ -190,6 +206,10 @@ def main():
     tpl = (HERE / "template" / "index.html").read_text()
     css_tpl = (HERE / "template" / "rebate-finder.css").read_text()
     js = (HERE / "template" / "rebate-finder.js").read_text()
+    form_tpl = (HERE / "template" / "form.html").read_text()
+    sales_tpl = (HERE / "template" / "sales.html").read_text()
+    sales_css = css_tpl + "\n" + (HERE / "template" / "sales.css").read_text()
+    sales_js = js + "\n" + (HERE / "template" / "sales.js").read_text()
     clients = [load_client(f) for f in sorted((HERE / "clients").iterdir()) if f.is_dir() and (f / "client.json").exists()]
     if problems:
         print("Build stopped. Fix these, then run it again:\n  - " + "\n  - ".join(problems))
@@ -204,10 +224,16 @@ def main():
     for c in clients:
         out = DIST / c["slug"]
         out.mkdir()
-        (out / "index.html").write_text(render(c, tpl, css_tpl, js))
+        (out / "index.html").write_text(render(c, tpl, css_tpl, js, form_tpl))
+        if c["salesMode"]:
+            (out / "sales").mkdir()
+            (out / "sales" / "index.html").write_text(render(c, sales_tpl, sales_css, sales_js, form_tpl, sales=True))
         if c["_logo"]:
             shutil.copy(c["_logo"], out / ("logo" + c["_logo"].suffix.lower()))
         headers += [f"/{c['slug']}/*", f"  Content-Security-Policy: frame-ancestors {frame_ancestors(c)}", ""]
+        if c["salesMode"]:
+            # The rep's page: not for search engines, and never shown inside another site.
+            headers += [f"/{c['slug']}/sales/*", "  X-Robots-Tag: noindex, nofollow", "  X-Frame-Options: DENY", ""]
         (HERE / "clients" / c["slug"] / "INSTALL.txt").write_text(install_text(c))
     (DIST / "_headers").write_text("\n".join(headers))
     (DIST / "index.html").write_text('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
@@ -216,6 +242,9 @@ def main():
     print(f"Built {len(clients)} client tool(s) into tools/dist/: " + ", ".join(c["slug"] for c in clients))
     for w in warnings:
         print("  note: " + w)
+    for c in clients:
+        if c["salesMode"]:
+            print(f"Sales mode for {c['slug']}: {TOOLS_URL}/{c['slug']}/sales/  (private link for the client's reps)")
     print("Install code for each client is in tools/clients/<slug>/INSTALL.txt")
 
 

@@ -37,6 +37,7 @@
   "thirdBonus": 0,
   "assessment": 600,
   "assessmentCost": 600,
+  "hst": 0.13,
   "caps": {
     "gas": 5000,
     "other": 10000

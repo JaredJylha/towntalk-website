@@ -37,10 +37,12 @@
     '. Final rebates are confirmed by the program after your Energy Advisor’s follow-up assessment. The program runs to ' +
     P.deadline + ' and can end early. Work must not start before your first assessment.';
 
-  var estimate = { total: 0, lines: [], path: '' };
+  var estimate = { total: 0, lines: [], path: '', kind: 'none' };
+  var kind = 'none'; // what the last calc() found: none, blocked, attic (attic-only path) or bundle
 
   function calc() {
     var sel = selected(), notes = [], lines = [], total = 0, path = '';
+    kind = 'none';
     var postal = $('#rb-postal').value.trim().toUpperCase();
     if (postal && !/^[KLMNP]/.test(postal)) return stop('This program is for Ontario homes. Check your postal code.');
     if (val('own') === 'renter') return stop('Rebates go to the property owner. Ask your landlord, who can apply for a rental home.');
@@ -64,6 +66,7 @@
       notes.push('The attic-only rebate also can’t be more than half the project cost. Your quote will confirm the final amount.');
       lines.push(['Attic insulation', amt]);
       var bundleAmt = (atticType === 'cathedral' ? P.bundleAttic.cathedral : P.bundleAttic[atticNow]) + P.assessment;
+      kind = 'attic';
       notes.push('Adding a second upgrade, with before-and-after energy assessments, would raise the attic portion to about ' + money(bundleAmt) + ' including the ' + money(P.assessment) + ' assessment rebate.');
       return render(amt, lines, 'Attic-only path: no energy assessment needed.', notes);
     }
@@ -97,12 +100,13 @@
     lines.push(['Energy assessment rebate', P.assessment]);
     notes.push('To claim rebates, your home needs an energy assessment before and after the work. The assessment costs ' + money(P.assessmentCost) + ' plus HST, paid to the energy advisor, and the program pays the ' + money(P.assessment) + ' back.');
     total = measures + bonus + P.assessment;
+    kind = 'bundle';
     path = 'Bundle path: ' + count + ' upgrades with a before-and-after energy assessment.';
     if (count === 2 && P.thirdBonus) notes.push('A third upgrade adds a ' + money(P.thirdBonus) + ' bonus.');
     return render(total, lines, path, notes);
   }
 
-  function stop(msg) { render(0, [], 'Not eligible as entered.', [msg], true); }
+  function stop(msg) { kind = 'blocked'; render(0, [], 'Not eligible as entered.', [msg], true); }
 
   function render(total, lines, path, notes, blocked) {
     $('#rb-total').textContent = money(total);
@@ -111,7 +115,7 @@
       return '<li><span>' + l[0] + '</span><span>' + (l[1] < 0 ? '−' + money(-l[1]) : money(l[1])) + '</span></li>';
     }).join('');
     $('#rb-notes').innerHTML = notes.map(function (n) { return '<p class="rb-note' + (blocked ? ' rb-stop' : '') + '">' + n + '</p>'; }).join('');
-    $('#rb-quoteBtn').disabled = total <= 0;
+    if ($('#rb-quoteBtn')) $('#rb-quoteBtn').disabled = total <= 0;
     var sel = blocked ? [] : selected();
     $$('.rb-zone').forEach(function (z) {
       var k = z.getAttribute('data-z');
@@ -119,7 +123,12 @@
         (k === 'header' && has(sel, 'crawl') && val('crawl') === 'ceiling');
       z.classList.toggle('on', on);
     });
-    estimate = { total: total, lines: lines, path: path };
+    estimate = { total: total, lines: lines, path: path, kind: kind, notes: notes };
+    // Sales mode (sales.js) listens for this to rebuild the "Your Real Cost" sheet.
+    root.dispatchEvent(new CustomEvent('tt:estimate', { detail: {
+      estimate: estimate, upgrades: sel.map(function (k) { return LABEL[k]; }),
+      postal: $('#rb-postal').value.trim().toUpperCase(), home: HOME[val('htype')], heat: HEAT[val('heat')],
+      gas: val('heat') === 'gas', blocked: !!blocked } }));
   }
 
   $$('.rb-upg-head input').forEach(function (cb) {
@@ -132,59 +141,63 @@
   main.addEventListener('input', calc);
   main.addEventListener('change', calc);
 
-  $('#rb-quoteBtn').addEventListener('click', function () {
-    $('#rb-lead').hidden = false; $('#rb-quoteBtn').hidden = true; $('#rb-lname').focus();
-  });
+  // Sales mode has no lead form: the rep makes a PDF instead (see sales.js).
+  if ($('#rb-lead')) {
+    $('#rb-quoteBtn').addEventListener('click', function () {
+      $('#rb-lead').hidden = false; $('#rb-quoteBtn').hidden = true; $('#rb-lname').focus();
+    });
 
-  function tell(msg) { if (framed) try { window.parent.postMessage(Object.assign({ tt: 1, slug: C.slug }, msg), '*'); } catch (e) {} }
+    function tell(msg) { if (framed) try { window.parent.postMessage(Object.assign({ tt: 1, slug: C.slug }, msg), '*'); } catch (e) {} }
 
-  function done(rows, sent) {
-    $('#rb-lead').hidden = true; $('#rb-sent').hidden = false;
-    $('#rb-sentMsg').textContent = sent ? (C.thankYou || (C.business + ' will be in touch shortly.'))
-      : 'Preview mode: nothing was sent. Once a lead key is set, this goes straight to ' + C.business + '.';
-    if (!sent) {
-      var lead = root.querySelector('.rf-lead');
-      lead.querySelector('tbody').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
-      lead.hidden = false;
+    function done(rows, sent) {
+      $('#rb-lead').hidden = true; $('#rb-sent').hidden = false;
+      $('#rb-sentMsg').textContent = sent ? (C.thankYou || (C.business + ' will be in touch shortly.'))
+        : 'Preview mode: nothing was sent. Once a lead key is set, this goes straight to ' + C.business + '.';
+      if (!sent) {
+        var lead = root.querySelector('.rf-lead');
+        lead.querySelector('tbody').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+        lead.hidden = false;
+      }
+      var ev = { estimate: Math.round(estimate.total), upgrades: selected().length };
+      tell({ type: 'lead', detail: ev });
+      if (!framed && window.gtag) window.gtag('event', 'rebate_lead', { value: ev.estimate, currency: 'CAD' });
     }
-    var ev = { estimate: Math.round(estimate.total), upgrades: selected().length };
-    tell({ type: 'lead', detail: ev });
-    if (!framed && window.gtag) window.gtag('event', 'rebate_lead', { value: ev.estimate, currency: 'CAD' });
-  }
 
-  $('#rb-lead').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var err = $('#rb-leadErr');
-    var name = $('#rb-lname').value.trim(), email = $('#rb-lemail').value.trim();
-    if (!name || !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Enter your name and a valid email.'; err.hidden = false; return; }
-    if (!$('#rb-lconsent').checked) { err.textContent = 'Check the consent box so we can contact you.'; err.hidden = false; return; }
-    err.hidden = true;
-    var rows = [
-      ['Name', name], ['Email', email], ['Phone', $('#rb-lphone').value.trim() || '—'],
-      ['Postal code', $('#rb-postal').value.trim().toUpperCase() || '—'],
-      ['Home', HOME[val('htype')]], ['Owner', val('own') === 'landlord' ? 'Landlord (rental)' : 'Lives in the home'],
-      ['Heating', HEAT[val('heat')]],
-      ['Upgrades', selected().map(function (k) { return LABEL[k]; }).join(', ')],
-      ['Estimated rebate', money(estimate.total)], ['Path', estimate.path],
-      ['Breakdown', estimate.lines.map(function (l) { return l[0] + ': ' + money(l[1]); }).join('; ')],
-      ['Consent', 'Agreed to be contacted by ' + C.business + ' about this quote']
-    ];
-    if (!C.leadKey) return done(rows, false);
-    if ($('#rb-botcheck').checked) return done(rows, true); // bots tick the hidden box; drop silently
-    var btn = $('#rb-submit'); btn.disabled = true; btn.textContent = 'Sending…';
-    var body = { access_key: C.leadKey, subject: (C.leadSubject || 'New rebate quote request') + ': ' + name + ', ' + money(estimate.total),
-      from_name: C.business + ' rebate calculator', replyto: email, botcheck: '',
-      'Next step': 'New rebate lead. The homeowner wants a quote and an energy advisor referral. Please send both within 1 business day.' };
-    rows.forEach(function (r) { body[r[0]] = r[1]; });
-    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j.success) throw new Error(j.message || 'failed'); done(rows, true); })
-      .catch(function () {
-        btn.disabled = false; btn.textContent = 'Request my quote';
-        err.textContent = 'Sorry, that didn’t go through. Please try again' + (C.phone ? ' or call ' + C.phone : '') + '.';
-        err.hidden = false;
-      });
-  });
+    $('#rb-lead').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('#rb-leadErr');
+      var name = $('#rb-lname').value.trim(), email = $('#rb-lemail').value.trim();
+      if (!name || !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = 'Enter your name and a valid email.'; err.hidden = false; return; }
+      if (!$('#rb-lconsent').checked) { err.textContent = 'Check the consent box so we can contact you.'; err.hidden = false; return; }
+      err.hidden = true;
+      var rows = [
+        ['Name', name], ['Email', email], ['Phone', $('#rb-lphone').value.trim() || '—'],
+        ['Postal code', $('#rb-postal').value.trim().toUpperCase() || '—'],
+        ['Home', HOME[val('htype')]], ['Owner', val('own') === 'landlord' ? 'Landlord (rental)' : 'Lives in the home'],
+        ['Heating', HEAT[val('heat')]],
+        ['Upgrades', selected().map(function (k) { return LABEL[k]; }).join(', ')],
+        ['Estimated rebate', money(estimate.total)], ['Path', estimate.path],
+        ['Breakdown', estimate.lines.map(function (l) { return l[0] + ': ' + money(l[1]); }).join('; ')],
+        ['Consent', 'Agreed to be contacted by ' + C.business + ' about this quote']
+      ];
+      if (!C.leadKey) return done(rows, false);
+      if ($('#rb-botcheck').checked) return done(rows, true); // bots tick the hidden box; drop silently
+      var btn = $('#rb-submit'); btn.disabled = true; btn.textContent = 'Sending…';
+      var body = { access_key: C.leadKey, subject: (C.leadSubject || 'New rebate quote request') + ': ' + name + ', ' + money(estimate.total),
+        from_name: C.business + ' rebate calculator', replyto: email, botcheck: '',
+        'Next step': 'New rebate lead. The homeowner wants a quote and an energy advisor referral. Please send both within 1 business day.' };
+      rows.forEach(function (r) { body[r[0]] = r[1]; });
+      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j.success) throw new Error(j.message || 'failed'); done(rows, true); })
+        .catch(function () {
+          btn.disabled = false; btn.textContent = 'Request my quote';
+          err.textContent = 'Sorry, that didn’t go through. Please try again' + (C.phone ? ' or call ' + C.phone : '') + '.';
+          err.hidden = false;
+        });
+    });
+
+  }
 
   // Keep the embedding page's iframe the same height as this page.
   var lastH = 0;

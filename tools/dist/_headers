@@ -9,3 +9,7 @@
 
 /example-insulation/*
   Content-Security-Policy: frame-ancestors *
+
+/example-insulation/sales/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY

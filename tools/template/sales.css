@@ -1,0 +1,80 @@
+/* Sales mode additions. Loaded after rebate-finder.css, so it uses the same client colour variables. */
+.rq-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tt-muted); border: 1px solid var(--tt-border); border-radius: var(--tt-radius); padding: 0.3rem 0.6rem; }
+.rq-field { margin-bottom: 0.9rem; }
+.rq-mid { max-width: 18rem; }
+.rq-two { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+textarea.rb-input { resize: vertical; }
+.rq-check { margin: 0 0 1rem; font-size: 0.85rem; }
+.rq-tip { font-size: 0.75rem; color: var(--tt-muted); }
+.rq-link { background: none; border: 0; padding: 0.25rem 0; color: var(--tt-brand); font-weight: 700; font-size: 0.85rem; text-decoration: underline; cursor: pointer; justify-self: start; }
+#rq-sum li:last-child span:last-child { color: var(--tt-brand); }
+.rq-preview-head { font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tt-muted); padding: 0 clamp(1rem, 3vw, 2rem); margin: 0.5rem 0 0.75rem; }
+
+/* The sheet: letter-size, also shown on screen as a preview */
+.rq-sheet { --rq-ink: #1c1c1c; background: #fff; color: var(--rq-ink); max-width: 8.5in; margin: 0 auto 2rem; padding: 0.5in; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); font-size: 10pt; line-height: 1.4; display: grid; gap: 14pt; }
+.rq-sheet h1, .rq-sheet h2 { font-family: var(--tt-heading-font); text-transform: var(--tt-heading-case); }
+.rq-sheet-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 10pt; border-bottom: 3pt solid var(--tt-brand); }
+.rq-sheet-brand img { display: block; max-height: 52px; max-width: 200px; }
+.rq-sheet-brand .rb-logo-text { font-family: var(--tt-heading-font); font-weight: 700; font-size: 16pt; }
+.rq-sheet-contact { font-size: 9pt; color: #555; margin-top: 4pt; }
+.rq-sheet-title { text-align: right; }
+.rq-sheet-title h1 { font-size: 24pt; color: var(--tt-brand); }
+.rq-sheet-title p { font-size: 9pt; color: #555; margin-top: 2pt; }
+.rq-meta { display: flex; flex-wrap: wrap; gap: 6pt 24pt; margin: 0; }
+.rq-meta div { min-width: 0; }
+.rq-meta div:first-child { flex: 1 1 14rem; }
+.rq-meta dt { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #666; }
+.rq-meta dd { margin: 1pt 0 0; font-weight: 700; font-size: 11pt; }
+.rq-meta dd.rq-sub { font-weight: 400; font-size: 9.5pt; color: #444; }
+.rq-eq { display: grid; grid-template-columns: 1fr auto 1fr auto 1.25fr; align-items: stretch; gap: 6pt; }
+.rq-eq > div:not(.rq-op) { border: 1pt solid #d6d6d6; border-radius: var(--tt-radius); padding: 9pt 10pt; display: grid; align-content: center; gap: 2pt; }
+.rq-eq span { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #666; }
+.rq-eq strong { font-family: var(--tt-heading-font); font-size: 19pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rq-eq .rq-op { align-self: center; font-size: 18pt; font-weight: 700; color: #888; }
+.rq-eq .rq-net { background: var(--tt-brand); border-color: var(--tt-brand) !important; color: var(--tt-brand-text); }
+.rq-eq .rq-net span, .rq-eq .rq-net em { color: var(--tt-brand-text); opacity: 0.9; }
+.rq-eq .rq-net strong { font-size: 24pt; }
+.rq-eq em { font-style: normal; font-size: 8.5pt; font-weight: 600; }
+.rq-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20pt; }
+.rq-cols h2 { font-size: 11pt; margin-bottom: 6pt; }
+.rq-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+.rq-table th, .rq-table td { text-align: left; font-weight: 400; padding: 3.5pt 0; border-bottom: 0.75pt solid #e3e3e3; vertical-align: top; }
+.rq-table td { text-align: right; white-space: nowrap; padding-left: 8pt; font-variant-numeric: tabular-nums; }
+.rq-table .rq-sub-total th, .rq-table .rq-sub-total td { font-weight: 700; }
+.rq-table .rq-group th { padding-top: 8pt; font-weight: 700; font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #666; }
+.rq-table .rq-indent th { padding-left: 10pt; }
+.rq-table .rq-total th, .rq-table .rq-total td { font-weight: 700; font-size: 11pt; border-bottom: 0; border-top: 1.5pt solid var(--rq-ink); padding-top: 5pt; color: var(--tt-brand); }
+.rq-small { font-size: 8pt; color: #555; margin-top: 6pt; }
+.rq-steps { list-style: none; counter-reset: rq; margin: 0; padding: 0; display: grid; gap: 7pt; }
+.rq-steps li { counter-increment: rq; display: grid; grid-template-columns: 18pt 1fr; column-gap: 6pt; font-size: 9pt; }
+.rq-steps li::before { content: counter(rq); grid-row: span 2; width: 16pt; height: 16pt; border-radius: 50%; background: var(--tt-brand); color: var(--tt-brand-text); font-weight: 700; font-size: 8.5pt; display: grid; place-items: center; }
+.rq-steps strong { display: block; }
+.rq-steps span { color: #444; }
+.rq-usernote { font-size: 9.5pt; padding: 7pt 9pt; border-left: 3pt solid var(--tt-brand); background: #f6f6f4; }
+.rq-accept { display: grid; grid-template-columns: 1fr 9rem; gap: 14pt 18pt; padding-top: 10pt; border-top: 1pt solid #d6d6d6; }
+.rq-accept-text { grid-column: 1 / -1; font-size: 9.5pt; }
+.rq-sign { border-bottom: 1pt solid var(--rq-ink); height: 30pt; display: flex; align-items: flex-end; }
+.rq-sign span { transform: translateY(13pt); font-size: 7.5pt; color: #666; letter-spacing: 0.08em; text-transform: uppercase; }
+.rq-fine { font-size: 7pt; line-height: 1.35; color: #666; margin-top: 10pt; }
+.rq-sheet [hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .rq-sheet { padding: 1rem; font-size: 9pt; }
+  .rq-eq { grid-template-columns: 1fr; }
+  .rq-eq .rq-op { display: none; }
+  .rq-cols { grid-template-columns: 1fr; }
+}
+
+/* Print / Save as PDF: only the sheet, on one letter page */
+@page { size: letter; margin: 0.45in; }
+@media print {
+  html, body, .rb { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rq-app .rb-top, .rq-app .rb-intro, .rq-app .rb-grid, .rq-preview-head { display: none !important; }
+  .rq-app { max-width: none; }
+  .rq-sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; font-size: 9.5pt; gap: 12pt; }
+  .rq-eq { grid-template-columns: 1fr auto 1fr auto 1.25fr !important; }
+  .rq-eq .rq-op { display: block !important; }
+  .rq-cols { grid-template-columns: 1.15fr 1fr !important; }
+  .rq-sheet, .rq-cols, .rq-eq, .rq-accept { break-inside: avoid; }
+}

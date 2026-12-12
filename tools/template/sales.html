@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+{{fonts}}
+<style>
+{{css}}
+</style>
+</head>
+<body class="rq-body">
+<main class="rb-page rq-app">
+<div class="rb" id="rebate-finder">
+    <div class="rb-top">
+      {{logo}}
+      <span class="rq-badge">Sales mode · Rebate quote sheet</span>
+    </div>
+    <div class="rb-intro">
+      <h1>Show the homeowner their real cost.</h1>
+      <p>Enter the homeowner, their upgrades and your quote price. You get a one-page {{business}} sheet showing
+        your price, less their estimated rebates, equals what the work really costs them. Save it as a PDF and attach it to the quote.</p>
+    </div>
+    <div class="rb-grid">
+      <form class="rb-main" onsubmit="return false" autocomplete="off">
+        <section class="rb-step">
+          <h2><span>1</span> Homeowner</h2>
+          <p class="rb-hint">Shown on the sheet. Nothing you type here is saved or sent anywhere.</p>
+          <div class="rb-row rq-field"><label for="rq-name">Homeowner name</label><input class="rb-input" type="text" id="rq-name" placeholder="Pat and Sam Morgan"></div>
+          <div class="rb-row rq-field"><label for="rq-address">Street address</label><input class="rb-input" type="text" id="rq-address" placeholder="42 Maple Street"></div>
+          <div class="rb-row rq-field"><label for="rq-city">Town or city</label><input class="rb-input rq-mid" type="text" id="rq-city" placeholder="Barrie"></div>
+        </section>
+{{form}}
+        <section class="rb-step">
+          <h2><span>4</span> Your quote</h2>
+          <p class="rb-hint">Use the same total the homeowner sees on your quote.</p>
+          <div class="rb-row rq-field"><label for="rq-price">Quote total ($)</label><input class="rb-input rq-mid" type="text" inputmode="decimal" id="rq-price" placeholder="8,500"></div>
+          <label class="rb-consent rq-check"><input type="checkbox" id="rq-assess" checked> <span>Add the energy assessment fee ({{assessment_fee}}, paid to the advisor) to the homeowner's upfront cost. Only applies when the job needs assessments.</span></label>
+          <div class="rq-two">
+            <div class="rb-row rq-field"><label for="rq-number">Quote number (optional)</label><input class="rb-input" type="text" id="rq-number" placeholder="Q-1042"></div>
+            <div class="rb-row rq-field"><label for="rq-valid">Quote valid until (optional)</label><input class="rb-input" type="date" id="rq-valid"></div>
+          </div>
+          <div class="rb-row rq-field"><label for="rq-rep">Prepared by</label><input class="rb-input rq-mid" type="text" id="rq-rep" placeholder="Your name"></div>
+          <div class="rb-row rq-field"><label for="rq-note">Note to the homeowner (optional)</label><textarea class="rb-input" id="rq-note" rows="2" maxlength="280" placeholder="Price includes removing the old vermiculite."></textarea></div>
+        </section>
+      </form>
+      <aside class="rb-panel" aria-live="polite">
+        <div class="rb-result">
+          <p class="rb-total-label">Homeowner's real cost</p>
+          <div class="rb-total" id="rq-net">$0</div>
+          <ul class="rb-lines" id="rq-sum"></ul>
+          <p class="rb-path" id="rb-path">Choose an upgrade to see the estimate.</p>
+          <div id="rb-notes"></div>
+          <ul class="rb-lines" id="rb-lines" hidden></ul>
+          <span class="rb-total" id="rb-total" hidden></span>
+          <p class="rb-note rb-stop" id="rq-missing" hidden></p>
+          <button class="rb-btn" type="button" id="rq-pdf" disabled>Save as PDF</button>
+          <p class="rq-tip">In the print window, choose <strong>Save as PDF</strong> as the printer. On an iPad, tap Share, then Print, then pinch out on the preview to get the PDF.</p>
+          <button class="rq-link" type="button" id="rq-reset">Clear for the next homeowner</button>
+          <p class="rb-fine" id="rb-fine"></p>
+        </div>
+      </aside>
+    </div>
+    <h2 class="rq-preview-head">Preview of the sheet</h2>
+
+    <article class="rq-sheet" id="rq-sheet" aria-label="Your Real Cost sheet">
+      <header class="rq-sheet-head">
+        <div class="rq-sheet-brand">{{sheet_logo}}<div class="rq-sheet-contact">{{contact}}</div></div>
+        <div class="rq-sheet-title"><h1>Your Real Cost</h1><p>After estimated {{program}} rebates</p></div>
+      </header>
+      <dl class="rq-meta">
+        <div><dt>Prepared for</dt><dd id="rs-for">Homeowner name</dd><dd id="rs-addr" class="rq-sub"></dd></div>
+        <div><dt>Date</dt><dd id="rs-date"></dd></div>
+        <div id="rs-numW"><dt>Quote</dt><dd id="rs-num"></dd></div>
+        <div id="rs-repW"><dt>Prepared by</dt><dd id="rs-rep"></dd></div>
+      </dl>
+
+      <div class="rq-eq">
+        <div><span id="rs-q1l">Your quote</span><strong id="rs-q1">$0</strong></div>
+        <div class="rq-op" aria-hidden="true">−</div>
+        <div><span>Estimated rebates</span><strong id="rs-r1">$0</strong></div>
+        <div class="rq-op" aria-hidden="true">=</div>
+        <div class="rq-net"><span>Your real cost</span><strong id="rs-n1">$0</strong><em id="rs-save"></em></div>
+      </div>
+
+      <div class="rq-cols">
+        <section>
+          <h2>How we got there</h2>
+          <table class="rq-table"><tbody id="rs-table"></tbody></table>
+          <p class="rq-small" id="rs-upfront"></p>
+        </section>
+        <section>
+          <h2>What happens next</h2>
+          <ol class="rq-steps" id="rs-steps"></ol>
+        </section>
+      </div>
+
+      <p class="rq-usernote" id="rs-note" hidden></p>
+
+      <div class="rq-accept">
+        <div class="rq-accept-text"><strong>Ready to book?</strong> Sign below and send this back, or call us{{phone_suffix}}. <span id="rs-valid"></span></div>
+        <div class="rq-sign"><span>Homeowner signature</span></div>
+        <div class="rq-sign rq-sign-date"><span>Date</span></div>
+      </div>
+
+      <footer class="rq-fine">Rebate amounts are estimates based on publicly posted {{program}} details as of {{checked}}, for the home and
+        upgrades described above. They aren't a guarantee of funding. The program confirms the final amount after the final energy assessment,
+        makes all eligibility and payment decisions, and can change or end without notice (currently scheduled to run to {{deadline}}).
+        When energy assessments are needed, work must not start before the first one. {{business}} isn't affiliated with Enbridge Gas, Save on Energy or the Government of Ontario.</footer>
+    </article>
+</div>
+</main>
+<script type="application/json" id="tt-config">{{config_json}}</script>
+<script>
+{{js}}
+</script>
+</body>
+</html>

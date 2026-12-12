@@ -44,6 +44,7 @@ about weak colour contrast, a missing logo or a missing lead key.
 | `corners` | `square` or `rounded` |
 | `headline`, `intro`, `button`, `thankYou` | The words on the tool |
 | `leadKey` | Web3Forms access key created with the client's lead inbox. Empty = preview mode, nothing sent |
+| `salesMode` | `true` adds the rep's quote page at `/<slug>/sales/` (see Sales mode below). Default `false` |
 | `leadSubject` | Start of the lead email subject line |
 | `privacyUrl` | Link to the client's privacy policy, shown beside the consent box |
 | `ga4Id` | Client's GA4 ID (G-XXXX). Only used when the standalone page is opened directly, e.g. from ads |
@@ -59,6 +60,24 @@ about weak colour contrast, a missing logo or a missing lead key.
   resizes it as the tool grows, and sends a `rebate_lead` event to the client's GA4 (gtag or GTM).
 - Leads post to Web3Forms with the client's key, so they go to the client's inbox only.
 - `dist/_headers` sets `frame-ancestors` per client from `domains` and `platform`.
+
+## Sales mode (the rep's "Your Real Cost" sheet)
+
+Set `"salesMode": true` in a client's `client.json` and the build adds a second page at
+`https://tools.towntalk.ca/<slug>/sales/`. A rep opens it on a tablet or laptop, enters the
+homeowner's name and address, the upgrades, and their actual quote total, then taps **Save as PDF**.
+The browser's print window makes a one-page, client-branded sheet:
+
+  quote (plus the $600 + HST assessment fee, when the job needs assessments)
+  − estimated rebates (same rebate maths and data as the homeowner tool)
+  = the homeowner's real cost, with next steps, a signature line and the estimate disclaimer.
+
+- Everything runs in the browser. Nothing is saved or sent, and Clear empties the form for the next homeowner (keeping the rep's name).
+- For attic-only jobs the 50%-of-cost limit is applied using the quote total.
+- The page is unlisted (`noindex`, not linked anywhere, can't be framed), but anyone with the link can open it.
+  It shows no private data, so that's fine for now; put it behind Cloudflare Access if a client wants a login.
+- Files: `template/sales.html`, `sales.css`, `sales.js`. The homeowner questions are shared with the main tool
+  through `template/form.html`, so a change there updates both pages.
 
 ## One-time Cloudflare setup
 
